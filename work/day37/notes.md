@@ -1,0 +1,3 @@
+- alif
+- ta marbouta
+- numbers
