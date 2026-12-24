@@ -2,7 +2,7 @@
 
 The corpus is labs/day15/handbook.md, a fictional trilingual agency handbook, so the
 pipeline works before the real Arabic corpus arrives in Week 6."""
-from lab_files import lab
+from course import lab
 
 DAY15 = {
     "id": "w3d1", "folder": "day15", "notes_task": 3, "date": "2026-10-19", "weekday": "Mon",
@@ -647,7 +647,7 @@ Fixing the test set after results? :: Never. Freeze and version it.
     ],
 }
 
-WEEK3 = {
+WEEK = {
     "n": 3, "phase": "Phase 1", "title": "RAG from scratch", "dates": "Oct 19-25",
     "goal": "Working RAG over a small document set.",
     "gate": "Working RAG",

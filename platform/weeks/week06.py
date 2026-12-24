@@ -1,5 +1,5 @@
 """Week 6: Real Arabic data (Nov 9-15, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY36 = {
     "id": "w6d1", "folder": "day36", "date": "2026-11-09", "weekday": "Mon",
@@ -617,7 +617,7 @@ Why write it? :: Phase 2 plan, interviews, and the update to Anis.
     ],
 }
 
-WEEK6 = {
+WEEK = {
     "n": 6, "phase": "Phase 1", "title": "Real Arabic data", "dates": "Nov 9-15",
     "goal": "Arabic RAG prototype with eval numbers.",
     "gate": "Arabic RAG prototype with eval numbers",

@@ -1,5 +1,5 @@
 """Week 9: Build II, tool calling and a usable UI (Nov 30-Dec 6, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY57 = {
     "id": "w9d1", "folder": "day57", "date": "2026-11-30", "weekday": "Mon",
@@ -583,7 +583,7 @@ Report includes? :: Participants, tasks, table, SUS, issues, changes, next.
     ],
 }
 
-WEEK9 = {
+WEEK = {
     "n": 9, "phase": "Phase 2", "title": "Build II", "dates": "Nov 30-Dec 6",
     "goal": "Tool calling and a usable UI.",
     "gate": "Usable demo",

@@ -1,378 +1,316 @@
-"""Bench: a local learning platform for Oussema's 12-week plan.
+"""Bench: a learning platform that runs on your own computer.
 
-Start it from your project's virtual environment so your code runs with your packages:
-    python server.py
-Then open http://127.0.0.1:8765
+Start it with `bash start.sh` (Windows: start.bat) in the project folder, so that your code runs
+with the packages of the project's .venv. It opens http://127.0.0.1:8766.
 """
 import base64
-import importlib
+import codecs
+import contextlib
+import itertools
 import json
 import os
-import re
+import queue
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import webbrowser
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-import curriculum as curriculum_module
-import curriculum_week1
-import lab_files
+import bench_llm
+import course
 import walkthrough
-from lab_files import check_path
+from progress import Progress
 
 ROOT = Path(__file__).resolve().parent
 LAB_DIR = Path(os.environ.get("LAB_DIR", ROOT.parent / "work")).resolve()
-# Your progress is personal data that changes every minute, so it lives in a file git
-# ignores. progress.json (tracked) is only read once, to carry old progress over.
-PROGRESS_FILE = ROOT / "progress.local.json"
-LEGACY_PROGRESS_FILE = ROOT / "progress.json"
-RUN_TIMEOUT = int(os.environ.get("RUN_TIMEOUT", "60"))
 PORT = int(os.environ.get("PORT", "8766"))
+RUN_TIMEOUT = int(os.environ.get("RUN_TIMEOUT", "600"))     # seconds; the Stop button ends a run earlier
+CHECK_TIMEOUT = 120
+MAX_OUTPUT = 500_000                                        # bytes, against endless print loops
+DAY, NAME = r"^day\d\d$", r"^\w[\w\-. ]*$"
 
-DAY_RE = re.compile(r"^day\d{2}$")
-NAME_RE = re.compile(r"^[\w\-. ]+$")
-
-app = FastAPI(title="Bench")
-app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
-_progress_lock = threading.Lock()
-
-
-def safe_path(day: str, name: str) -> Path:
-    if not DAY_RE.match(day) or not NAME_RE.match(name) or ".." in name:
-        raise HTTPException(400, "Invalid day folder or file name.")
-    path = (LAB_DIR / day / name).resolve()
-    if LAB_DIR not in path.parents:
-        raise HTTPException(400, "Path escapes the lab folder.")
-    return path
+progress = Progress(os.environ.get("BENCH_DATA", ROOT))
+running = {}                                                # run id -> process
 
 
-@app.get("/")
-def index():
-    # no-store: the browser must never show an old copy of the page after an update
-    return FileResponse(ROOT / "static" / "index.html", headers={"Cache-Control": "no-store"})
+def from_this_page(request: Request):
+    """Bench runs code, so no other website may call it through the learner's browser."""
+    for address in (f"//{request.headers.get('host')}", request.headers.get("origin")):
+        if address and urlsplit(address).hostname not in ("127.0.0.1", "localhost"):
+            raise HTTPException(403, "Bench only answers its own page.")
 
 
-def load_curriculum():
-    """Re-read the curriculum on every page load, so a new week's plan, a branch switch
-    or an edited brief shows up after a browser refresh, without restarting Bench."""
-    for name in sorted(n for n in sys.modules if n.startswith("curriculum_week")):
-        importlib.reload(sys.modules[name])
-    for module in (lab_files, curriculum_module):
-        importlib.reload(module)
-    return curriculum_module.CURRICULUM
+@contextlib.asynccontextmanager
+async def lifespan(_):
+    yield
+    for process in list(running.values()):
+        kill(process)
 
 
-@app.get("/api/curriculum")
-def curriculum():
-    return {"weeks": load_curriculum(), "lab_dir": str(LAB_DIR)}
+app = FastAPI(title="Bench", lifespan=lifespan, dependencies=[Depends(from_this_page)])
 
 
-@app.get("/api/progress")
-def get_progress():
-    for path in (PROGRESS_FILE, LEGACY_PROGRESS_FILE):
-        if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
-    return {}
+@app.exception_handler(bench_llm.LLMError)
+def explain_llm_error(_, error):
+    return JSONResponse({"detail": str(error)}, 400)
+
+
+# ---------------------------------------------------------------- course and progress
+@app.get("/api/course")
+def get_course():
+    return {"weeks": course.load(), "progress": progress.load()}
+
+
+class Changes(BaseModel):
+    changes: list[tuple[list[str], object]]
 
 
 @app.post("/api/progress")
-def save_progress(progress: dict):
-    with _progress_lock:
-        tmp = PROGRESS_FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(progress, indent=2, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(PROGRESS_FILE)
-    return {"ok": True}
+def save_progress(body: Changes):
+    progress.update(body.changes)
+
+
+# ---------------------------------------------------------------- the learner's files
+class LabFile(BaseModel):
+    day: str = Field(pattern=DAY)
+    name: str = Field(pattern=NAME)
+    content: str = ""
 
 
 @app.get("/api/file")
-def read_file(day: str, name: str):
-    path = safe_path(day, name)
-    if not path.exists():
-        return {"exists": False, "content": ""}
-    return {"exists": True, "content": path.read_text(encoding="utf-8", errors="replace")}
-
-
-class FileIn(BaseModel):
-    day: str
-    name: str
-    content: str
+def read_file(day: str = Query(pattern=DAY), name: str = Query(pattern=NAME)):
+    path = LAB_DIR / day / name
+    return {"content": path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""}
 
 
 @app.post("/api/file")
-def write_file(body: FileIn):
-    path = safe_path(body.day, body.name)
+def write_file(file: LabFile, backup: bool = False):
+    """`backup` first keeps a copy of the current version in work/.backups/."""
+    path = LAB_DIR / file.day / file.name
+    if backup and path.exists():
+        copy = LAB_DIR / ".backups" / file.day / f"{datetime.now():%Y-%m-%d-%H%M%S}-{file.name}"
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, copy)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(body.content, encoding="utf-8")
-    return {"ok": True}
+    path.write_text(file.content, encoding="utf-8")
+    return path
 
 
-class RunIn(BaseModel):
-    day: str
-    name: str | None = None  # None = run a lesson snippet
-    code: str
+# ---------------------------------------------------------------- running code (see runner.py)
+def start(mode, day, target, *args):
+    """Start runner.py on a file, in the day's folder. Returns the process and the folder for its results."""
+    out = Path(tempfile.mkdtemp(prefix="bench-"))
+    (LAB_DIR / day).mkdir(parents=True, exist_ok=True)
+    process = subprocess.Popen(
+        [sys.executable, str(ROOT / "runner.py"), mode, str(target), *map(str, args)], cwd=LAB_DIR / day,
+        env={**os.environ, "BENCH_OUT": str(out), "BENCH_RUN": "1", "MPLBACKEND": "module://figures",
+             "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"},
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    process.stopped = ""      # why Bench ended it, if it did
+    return process, out
 
 
-# A plain `def` endpoint: FastAPI runs it in a thread pool, so a long-running
-# script doesn't freeze the server. (That's the Day 2 lesson in action.)
-@app.post("/api/run")
-def run(body: RunIn):
-    if not DAY_RE.match(body.day):
-        raise HTTPException(400, "Invalid day folder.")
-    day_dir = LAB_DIR / body.day
-    day_dir.mkdir(parents=True, exist_ok=True)
+def kill(process, why=""):
+    """Stop a process and everything it started."""
+    if process.poll() is None:
+        process.stopped = why
+        with contextlib.suppress(ProcessLookupError):
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
+            else:
+                os.killpg(process.pid, signal.SIGKILL)
 
-    if body.name:
-        target = safe_path(body.day, body.name)
-        target.write_text(body.code, encoding="utf-8")
-    else:
-        scratch = LAB_DIR / ".scratch"
-        scratch.mkdir(exist_ok=True)
-        target = scratch / "snippet.py"
-        target.write_text(body.code, encoding="utf-8")
 
-    fig_dir = Path(tempfile.mkdtemp(prefix="bench_figs_"))
-    env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "BENCH_RUN": "1",
-           "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH", "")]))}
-    start = time.perf_counter()
+def output(process, out):
+    """What a program prints, while it runs: {"out": text} or {"err": text}. The last item says how it ended."""
+    printed, began = queue.Queue(), time.perf_counter()
+
+    def read(pipe, kind):
+        decoder, size = codecs.getincrementaldecoder("utf-8")("replace"), 0
+        while data := pipe.read1():
+            printed.put({kind: decoder.decode(data)})
+            size += len(data)
+            if size > MAX_OUTPUT:
+                kill(process, "Stopped: it printed too much. Is there an endless loop?")
+        printed.put(None)
+
+    timer = threading.Timer(RUN_TIMEOUT, kill, (process, f"Stopped after {RUN_TIMEOUT // 60} minutes."))
+    timer.start()
     try:
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "runner.py"), str(target), str(fig_dir)],
-            cwd=day_dir, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=RUN_TIMEOUT, env=env, stdin=subprocess.DEVNULL,
-        )
-        stdout, stderr, code, timed_out = proc.stdout, proc.stderr, proc.returncode, False
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout or ""
-        stderr = (exc.stderr or "") + (
-            f"\nStopped after {RUN_TIMEOUT}s. Servers (uvicorn) and endless loops "
-            "should run in your terminal instead."
-        )
-        if isinstance(stdout, bytes):
-            stdout = stdout.decode("utf-8", "replace")
-        if isinstance(stderr, bytes):
-            stderr = stderr.decode("utf-8", "replace")
-        code, timed_out = None, True
-    elapsed = time.perf_counter() - start
-
-    images = []
-    for png in sorted(fig_dir.glob("*.png")):
-        images.append(base64.b64encode(png.read_bytes()).decode())
-    shutil.rmtree(fig_dir, ignore_errors=True)
-
-    return {
-        "stdout": stdout[-50_000:],
-        "stderr": stderr[-50_000:],
-        "returncode": code,
-        "timed_out": timed_out,
-        "seconds": round(elapsed, 3),
-        "images": images,
-        "python": sys.executable,
-    }
+        for pipe, kind in ((process.stdout, "out"), (process.stderr, "err")):
+            threading.Thread(target=read, args=(pipe, kind), daemon=True).start()
+        for _ in range(2):      # until both pipes are closed
+            yield from iter(printed.get, None)
+        yield {"code": process.wait(), "stopped": process.stopped, "seconds": round(time.perf_counter() - began, 1),
+               "images": [base64.b64encode(png.read_bytes()).decode() for png in sorted(out.glob("*.png"))]}
+    finally:
+        timer.cancel()
+        kill(process)
+        shutil.rmtree(out, ignore_errors=True)
 
 
-class CheckIn(BaseModel):
-    day: str
-    name: str
-    code: str
+class Run(LabFile):
+    id: str
+    keep: bool = True      # False for an example from a lesson, which isn't saved among the learner's files
 
 
-CHECK_MARK = "@@BENCH_CHECKS@@"
+@app.post("/api/run")
+def run(file: Run):
+    """Run a file and stream its output, one JSON object per line."""
+    folder = None if file.keep else tempfile.TemporaryDirectory(prefix="bench-")
+    target = write_file(file) if file.keep else Path(folder.name, file.name)
+    target.write_text(file.content, encoding="utf-8")
+    process, out = start("run", file.day, target)
+    running[file.id] = process
+
+    def lines():
+        try:
+            for part in output(process, out):
+                yield json.dumps(part) + "\n"
+        finally:
+            del running[file.id]
+            if folder:
+                folder.cleanup()
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+@app.post("/api/stop/{run_id}")
+def stop(run_id: str):
+    if run_id in running:
+        kill(running[run_id], "Stopped.")
+
+
+def result_of(mode, file, *args):
+    """Save a file, let runner.py check it or run an example of it, and return what it found."""
+    process, out = start(mode, file.day, write_file(file), *args)
+    try:
+        _, errors = process.communicate(timeout=CHECK_TIMEOUT)
+        return json.loads((out / "result.json").read_text(encoding="utf-8"))
+    except subprocess.TimeoutExpired:
+        return {"error": f"Stopped after {CHECK_TIMEOUT} s. Look for an endless loop, or code that waits for a server."}
+    except FileNotFoundError:
+        return {"error": errors.decode("utf-8", "replace")[-3000:] or "It ended before giving a result."}
+    finally:
+        kill(process)
+        shutil.rmtree(out, ignore_errors=True)
 
 
 @app.post("/api/check")
-def check(body: CheckIn):
-    """Save the file, run it, then run its check script. Returns one result per check."""
-    if not DAY_RE.match(body.day):
-        raise HTTPException(400, "Invalid day folder.")
-    checks = check_path(body.day, body.name)
-    if not checks.exists():
-        raise HTTPException(404, "This file has no checks.")
-    target = safe_path(body.day, body.name)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(body.code, encoding="utf-8")
-
-    env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "BENCH_RUN": "1",
-           "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH", "")]))}
-    start = time.perf_counter()
-    try:
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "checker.py"), str(target), str(checks)],
-            cwd=target.parent, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=RUN_TIMEOUT, env=env, stdin=subprocess.DEVNULL,
-        )
-    except subprocess.TimeoutExpired:
-        return {"results": [{"label": "Checks finished in time", "ok": False,
-                             "detail": f"Stopped after {RUN_TIMEOUT}s.",
-                             "hint": "Look for an endless loop, or code that waits for a server."}],
-                "seconds": RUN_TIMEOUT}
-    elapsed = round(time.perf_counter() - start, 3)
-
-    payload = None
-    for line in reversed(proc.stdout.splitlines()):
-        if line.startswith(CHECK_MARK):
-            payload = json.loads(line[len(CHECK_MARK):])
-            break
-    if payload is None:
-        return {"results": [{"label": "Checks ran", "ok": False,
-                             "detail": (proc.stderr or proc.stdout)[-3000:] or "No result from the checker."}],
-                "seconds": elapsed}
-    return {"results": payload["results"], "stdout": payload.get("stdout", ""),
-            "stderr": proc.stderr[-5000:], "seconds": elapsed}
+def check(file: LabFile):
+    return result_of("check", file, course.check_path(file.day, file.name))
 
 
-# ---------------------------------------------------------------- AI (tutor + settings)
-import bench_llm
-
-
-class AskIn(BaseModel):
-    messages: list[dict]          # [{"role": "user"|"assistant", "content": str}, ...]
-    context: dict = {}            # lesson title, step, page text, current file and code
-    mode: str = "tutor"           # tutor | feedback | example
-
-
-TUTOR_RULES = {
-    "tutor": ("Explain clearly and concretely, with a short real-world example or analogy first, then the idea. "
-              "When he asks about an exercise, guide him with hints and questions first; give the full "
-              "solution only if he asks for it. Point out bugs in his code if you see them. Keep it short."),
-    "feedback": ("He wrote an explanation of a concept in his own words (Feynman technique). Reply with: "
-                 "1) what is right, 2) what is missing or wrong, 3) one sentence that would make it complete. "
-                 "Be encouraging and brief."),
-    "example": ("Before he starts the exercise, show ONE complete worked example of the same technique on a "
-                "DIFFERENT but realistic problem (not the exercise itself, never its solution). Give runnable "
-                "Python in one ```python block, the output it prints, and 2-3 bullets on why it works."),
-}
-
-
-class WalkIn(BaseModel):
-    code: str
-
-
-@app.post("/api/walkthrough")
-def walk(body: WalkIn):
-    """Study mode: the file split into one step per function, with its examples."""
-    return walkthrough.steps(body.code)
-
-
-class ExampleIn(BaseModel):
-    day: str
-    name: str
-    code: str
-    step: str
+class Example(LabFile):
+    step: str = Field(pattern=r"^[A-Za-z_][\w.]*$")
 
 
 @app.post("/api/example")
-def run_example(body: ExampleIn):
-    """Save the file, import it (without running its main block) and run one step's examples."""
-    target = safe_path(body.day, body.name)
-    if not target.name.endswith(".py") or not re.match(r"^[A-Za-z_][\w.]*$", body.step):
-        raise HTTPException(400, "Invalid example.")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(body.code, encoding="utf-8")
-    env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "BENCH_RUN": "1",
-           "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH", "")]))}
-    try:
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "walkthrough.py"), str(target), body.step],
-            cwd=target.parent, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=RUN_TIMEOUT, env=env, stdin=subprocess.DEVNULL,
-        )
-    except subprocess.TimeoutExpired:
-        return {"error": f"Stopped after {RUN_TIMEOUT}s."}
-    for line in reversed(proc.stdout.splitlines()):
-        if line.startswith(walkthrough.MARK):
-            return json.loads(line[len(walkthrough.MARK):])
-    return {"error": (proc.stderr or proc.stdout)[-3000:] or "No result."}
+def run_example(file: Example):
+    return result_of("example", file, file.step)
+
+
+@app.post("/api/walkthrough")
+def get_walkthrough(file: LabFile):
+    return walkthrough.steps(file.content)
+
+
+# ---------------------------------------------------------------- AI
+TUTOR = """You are the tutor inside Bench, a 12-week course that takes one learner from Python fundamentals to a deployed \
+Arabic/French/English RAG assistant. Answer in the language the learner writes in. {rules}
+
+Level: {level}
+Step: {step}
+--- The lesson or exercise on screen ---
+{page}
+--- The file in the editor: {file} ---
+{code}
+--- What it printed last ---
+{output}"""
+RULES = {
+    "tutor": "Explain clearly and concretely: a short real-world example first, then the idea. For an exercise, start with "
+             "hints and questions, and give the full solution only when asked for it. Point out bugs you see in the code. "
+             "Keep it short.",
+    "feedback": "The learner explained a concept in their own words. Reply with 1) what is right, 2) what is missing or "
+                "wrong, 3) one sentence that would make it complete. Be encouraging and brief.",
+}
+
+
+class Question(BaseModel):
+    messages: list[dict]                # [{"role": "user" or "assistant", "content": "..."}]
+    context: dict[str, str] = {}        # level, step, page, file, code, output
+    mode: str = "tutor"
 
 
 @app.post("/api/ask")
-def ask_tutor(body: AskIn):
-    """Ask the Bench tutor about whatever is on screen."""
-    c = body.context or {}
-    system = (
-        "You are the tutor inside Bench, Oussema's local 12-week ML/LLM learning platform. "
-        + TUTOR_RULES.get(body.mode, TUTOR_RULES["tutor"]) + "\n\n"
-        f"Level: {c.get('level','')}\nStep: {c.get('step','')}\n"
-        f"--- What is on the left panel ---\n{str(c.get('page',''))[:12000]}\n"
-        f"--- Editor file: {c.get('file','')} ---\n{str(c.get('code',''))[:12000]}"
-    )
-    msgs = [m for m in body.messages if m.get("role") in ("user", "assistant") and m.get("content")][-20:]
-    try:
-        text, _, _ = bench_llm.chat(msgs, system=system, max_tokens=1500)
-    except bench_llm.LLMError as e:
-        raise HTTPException(400, str(e))
-    return {"text": text, "model": bench_llm.current_model()}
+def ask(question: Question):
+    context = dict.fromkeys(("level", "step", "page", "file", "code", "output"), "") | question.context
+    system = TUTOR.format(rules=RULES[question.mode], **{name: text[:12_000] for name, text in context.items()})
+    answer = bench_llm.stream(question.messages[-20:], system)
+    first = next(answer, "")            # an error before the first word becomes a normal error reply
+    return StreamingResponse(itertools.chain([first], answer), media_type="text/plain; charset=utf-8")
 
 
-def _public_settings():
-    s = bench_llm.load_settings()
-    return {
-        "provider": s["provider"],
-        "providers": {k: {**{f: v[f] for f in ("label", "model", "key_url", "needs_key")},
-                          "has_key": bool(s["keys"].get(k)),
-                          "key_hint": ("…" + s["keys"][k][-4:]) if s["keys"].get(k) else "",
-                          "model_chosen": s["models"].get(k, "")}
-                      for k, v in bench_llm.PROVIDERS.items()},
-    }
+@app.get("/api/ai")
+def get_ai_settings():
+    settings = bench_llm.load_settings()
+    return {"provider": settings["provider"], "providers": {
+        name: {**{field: config[field] for field in ("label", "about", "key_url")}, "default": config["model"],
+               "model": settings["models"].get(name) or config["model"], "key": settings["keys"].get(name, "")[-4:]}
+        for name, config in bench_llm.PROVIDERS.items()}}
 
 
-class LLMSettingsIn(BaseModel):
+class AISettings(BaseModel):
     provider: str
-    key: str | None = None        # None = keep the saved key
-    model: str | None = None
+    key: str = ""
+    model: str = ""
 
 
-@app.get("/api/llm/settings")
-def get_llm_settings():
-    return _public_settings()
-
-
-@app.post("/api/llm/settings")
-def set_llm_settings(body: LLMSettingsIn):
+@app.post("/api/ai")
+def save_ai_settings(body: AISettings):
     if body.provider not in bench_llm.PROVIDERS:
         raise HTTPException(400, "Unknown provider.")
-    s = bench_llm.load_settings()
-    s["provider"] = body.provider
-    if body.key is not None:
-        s["keys"][body.provider] = body.key.strip()
-    if body.model is not None:
-        s["models"][body.provider] = body.model.strip()
-    bench_llm.save_settings(s)
-    return _public_settings()
+    bench_llm.save_settings(body.provider, body.key.strip(), body.model.strip())
+    return get_ai_settings()
 
 
-@app.post("/api/llm/test")
-def test_llm():
-    try:
-        text, tin, tout = bench_llm.chat([{"role": "user", "content": "Reply with exactly: Bench is connected."}],
-                                         temperature=0, max_tokens=30)
-    except bench_llm.LLMError as e:
-        return {"ok": False, "error": str(e)}
-    return {"ok": True, "text": text, "tokens_in": tin, "tokens_out": tout,
-            "provider": bench_llm.current_provider(), "model": bench_llm.current_model()}
+@app.post("/api/ai/test")
+def test_ai():
+    text, _, _ = bench_llm.chat([{"role": "user", "content": "Reply with exactly: Bench is connected."}], max_tokens=30)
+    return {"text": text}
 
 
-@app.get("/api/llm/models")
-def llm_models():
-    try:
-        return {"models": bench_llm.list_models()}
-    except bench_llm.LLMError as e:
-        raise HTTPException(400, str(e))
+@app.get("/api/ai/models")
+def get_ai_models():
+    return {"models": bench_llm.list_models()}
+
+
+# ---------------------------------------------------------------- the page
+class Pages(StaticFiles):
+    """The page and its files. The browser asks for changes each time, so an update shows at once."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/", Pages(directory=ROOT / "static", html=True))
 
 if __name__ == "__main__":
     import uvicorn
 
-    LAB_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"\n  Bench is running at http://127.0.0.1:{PORT}")
-    print(f"  Lab folder: {LAB_DIR}")
-    print(f"  Python:     {sys.executable}\n")
-    threading.Timer(1.2, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+    print(f"\n  Bench is running at http://127.0.0.1:{PORT}   (Ctrl+C stops it)\n  Your files: {LAB_DIR}\n")
+    threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning", timeout_graceful_shutdown=2)

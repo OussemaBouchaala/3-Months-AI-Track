@@ -1,5 +1,5 @@
 """Week 5: Tool calling and agents (Nov 2-8, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY29 = {
     "id": "w5d1", "folder": "day29", "date": "2026-11-02", "weekday": "Mon",
@@ -614,7 +614,7 @@ Several runs? :: Report the average and the range.
     ],
 }
 
-WEEK5 = {
+WEEK = {
     "n": 5, "phase": "Phase 1", "title": "Tool calling and agents", "dates": "Nov 2-8",
     "goal": "An agent that performs one real action.",
     "gate": "Working agent",

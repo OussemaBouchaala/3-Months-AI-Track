@@ -1,5 +1,5 @@
 """Week 4: Evaluation (Oct 26-Nov 1, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY22 = {
     "id": "w4d1", "folder": "day22", "notes_task": 3, "date": "2026-10-26", "weekday": "Mon",
@@ -596,7 +596,7 @@ Why read examples? :: Sometimes the test item is wrong.
     ],
 }
 
-WEEK4 = {
+WEEK = {
     "n": 4, "phase": "Phase 1", "title": "Evaluation", "dates": "Oct 26-Nov 1",
     "goal": "An eval script and a results table.",
     "gate": "Eval table",

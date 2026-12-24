@@ -1,5 +1,5 @@
 """Week 7: Scope the project (Nov 16-22, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY43 = {
     "id": "w7d1", "folder": "day43", "date": "2026-11-16", "weekday": "Mon",
@@ -597,7 +597,7 @@ Order of Week 7? :: Choose, interview, PII, targets, architecture, golden set, s
     ],
 }
 
-WEEK7 = {
+WEEK = {
     "n": 7, "phase": "Phase 2", "title": "Scope the project", "dates": "Nov 16-22",
     "goal": "One-page problem statement with a real user and data.",
     "gate": "Signed-off scope",

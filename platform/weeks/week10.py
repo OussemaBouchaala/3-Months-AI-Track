@@ -1,5 +1,5 @@
 """Week 10: Evaluate (Dec 7-13, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY64 = {
     "id": "w10d1", "folder": "day64", "date": "2026-12-07", "weekday": "Mon",
@@ -582,7 +582,7 @@ Why limitations? :: Credibility; they answer objections before they're asked.
     ],
 }
 
-WEEK10 = {
+WEEK = {
     "n": 10, "phase": "Phase 2", "title": "Evaluate", "dates": "Dec 7-13",
     "goal": "Two configurations compared on accuracy, latency, cost.",
     "gate": "Results table",

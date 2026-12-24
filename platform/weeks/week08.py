@@ -1,5 +1,5 @@
 """Week 8: Build I, ingestion and retrieval end to end (Nov 23-29, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY50 = {
     "id": "w8d1", "folder": "day50", "date": "2026-11-23", "weekday": "Mon",
@@ -607,7 +607,7 @@ Flaky check? :: Exact sentences; check key facts instead.
     ],
 }
 
-WEEK8 = {
+WEEK = {
     "n": 8, "phase": "Phase 2", "title": "Build I", "dates": "Nov 23-29",
     "goal": "Ingestion and retrieval working end to end.",
     "gate": "End-to-end path works",

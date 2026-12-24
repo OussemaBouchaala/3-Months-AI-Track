@@ -1,5 +1,5 @@
 """Week 11: Ship (Dec 14-20, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY71 = {
     "id": "w11d1", "folder": "day71", "date": "2026-12-14", "weekday": "Mon",
@@ -609,7 +609,7 @@ Large files? :: Not in git; document the download.
     ],
 }
 
-WEEK11 = {
+WEEK = {
     "n": 11, "phase": "Phase 2", "title": "Ship", "dates": "Dec 14-20",
     "goal": "Deployable, documented, tested.",
     "gate": "One-command run",

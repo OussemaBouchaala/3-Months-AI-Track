@@ -1,5 +1,5 @@
 """Week 12: Present (Dec 21-27, 2026)."""
-from lab_files import lab
+from course import lab
 
 DAY78 = {
     "id": "w12d1", "folder": "day78", "date": "2026-12-21", "weekday": "Mon",
@@ -585,7 +585,7 @@ No reply after a week? :: One short follow-up with something new.
     ],
 }
 
-WEEK12 = {
+WEEK = {
     "n": 12, "phase": "Phase 2", "title": "Present", "dates": "Dec 21-27",
     "goal": "Demo video and the message to Anis.",
     "gate": "Message sent",

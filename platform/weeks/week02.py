@@ -1,20 +1,5 @@
-"""Full curriculum for Bench. Week 1 and Weeks 3+ live in curriculum_weekN.py; Week 2 is below.
-
-To add next week's daily plan: append day dicts to that week's "days" list
-(same shape as Week 1), or replace the file Claude sends you on Sunday.
-"""
-from curriculum_week1 import WEEK1
-from curriculum_week3 import WEEK3
-from curriculum_week4 import WEEK4
-from curriculum_week5 import WEEK5
-from curriculum_week6 import WEEK6
-from curriculum_week7 import WEEK7
-from curriculum_week8 import WEEK8
-from curriculum_week9 import WEEK9
-from curriculum_week10 import WEEK10
-from curriculum_week11 import WEEK11
-from curriculum_week12 import WEEK12
-from lab_files import lab
+"""Week 2: LLM basics and serving (Oct 12-18, 2026)."""
+from course import lab
 
 PROJECT = "Document extraction service: messy real estate listings (Arabic, French, English) to clean JSON."
 
@@ -700,30 +685,9 @@ pgvector? :: Postgres extension to store and search vectors.
     ],
 }
 
-WEEK2 = {
+WEEK = {
     "n": 2, "phase": "Phase 1", "title": "LLM basics and serving", "dates": "Oct 12-18",
     "goal": PROJECT,
     "gate": "Repo with a results table for API vs local model",
     "days": [DAY8, DAY9, DAY10, DAY11, DAY12, DAY13, DAY14],
 }
-
-
-def roadmap_week(n, phase, title, dates, goal, tasks, gate):
-    return {"n": n, "phase": phase, "title": title, "dates": dates, "goal": goal,
-            "gate": gate, "days": [], "tasks": tasks}
-
-
-CURRICULUM = [
-    WEEK1,
-    WEEK2,
-    WEEK3,
-    WEEK4,
-    WEEK5,
-    WEEK6,
-    WEEK7,
-    WEEK8,
-    WEEK9,
-    WEEK10,
-    WEEK11,
-    WEEK12,
-]
