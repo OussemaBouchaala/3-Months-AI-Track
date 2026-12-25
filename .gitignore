@@ -3,11 +3,13 @@
 __pycache__/
 *.pyc
 
-# Bench: personal state (progress, API keys)
-platform/progress.local.json
-platform/progress.local.tmp
+# Bench: your progress and API keys, only on this machine
+platform/progress.local.*
 platform/llm_settings.local.json
+platform/backups/
+platform/_*
 
-# Generated in work/
+# Made by the labs and the Reset button
 *.npy
 work/.scratch/
+work/.backups/

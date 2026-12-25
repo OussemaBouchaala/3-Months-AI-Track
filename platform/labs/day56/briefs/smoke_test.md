@@ -18,14 +18,5 @@ print("exit code:", 1 if fails else 0)
 
 The exit code matters: in Week 11, CI runs this after `docker compose up` and stops a broken release.
 
-## Your mission
-End Week 8 with a one-command check of the whole path: question, retrieval, model, citations.
-
-## Steps
-1. `check_case` with all its rules.
-2. `run_smoke` (exceptions are failures), `summary`, `exit_code`.
-3. Edit `CASES`: 6 or more from your golden dev set, with at least one `idk`.
-4. Start the service (day55), then **Run** this file.
-
-## Done when
-**Check** passes and the smoke test passes against your running service.
+## On your project
+Put at least six questions of your golden dev set in `CASES`, one of them without an answer in the documents. With day 55's service running, in a terminal: `python smoke_test.py http://127.0.0.1:8000`.

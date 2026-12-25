@@ -1,6 +1,21 @@
 # Aliases and identity
 **Topic:** assignment never copies; `id()` shows which object a name points to.
 
+## Real example
+A team keeps a guest list. Someone makes a "backup" before editing it:
+
+```python
+guests = ["Amira", "Sami"]
+backup = guests              # an alias: a second name for the same list
+printed = guests.copy()      # a real copy
+
+guests.append("Nour")
+print("backup: ", backup, backup is guests)
+print("printed:", printed, printed is guests)
+```
+
+Notice: the backup changed too. `is` shows why: `backup` and `guests` are the same object.
+
 ## Your mission
 Show the difference between an alias and a copy, then explain `+=` versus `+` on a list.
 

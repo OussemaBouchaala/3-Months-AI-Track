@@ -1,8 +1,8 @@
-"""Week 6: Real Arabic data (Nov 9-15, 2026)."""
-from lab_files import lab
+"""Week 6: Real Arabic data."""
+from course import lab
 
 DAY36 = {
-    "id": "w6d1", "folder": "day36", "date": "2026-11-09", "weekday": "Mon",
+    "id": "w6d1", "folder": "day36",
     "title": "A real Arabic corpus", "minutes": 75,
     "why": "The handbook was written for the course. Real data is messier, bigger, and in the language your client actually uses.",
     "lesson": r"""
@@ -57,7 +57,7 @@ The Hugging Face **datasets-server** gives rows as JSON pages: `/rows?dataset=..
 :::
 
 :::mistake
-`json.dumps(row)` without `ensure_ascii=False`. Your Arabic becomes `ال...` in the file. It still loads, but you can't read or grep it any more.
+`json.dumps(row)` without `ensure_ascii=False`. Your Arabic becomes `\u0627\u0644...` in the file. It still loads, but you can't read or grep it any more.
 :::
 
 :::cards
@@ -91,7 +91,7 @@ Saving Arabic to JSON? :: ensure_ascii=False and encoding="utf-8".
 }
 
 DAY37 = {
-    "id": "w6d2", "folder": "day37", "notes_task": 2, "date": "2026-11-10", "weekday": "Tue",
+    "id": "w6d2", "folder": "day37", "notes_task": 2,
     "title": "Normalizing Arabic", "minutes": 75,
     "why": "The same word can be typed five ways in Arabic. If the query and the document disagree, keyword search finds nothing.",
     "lesson": r"""
@@ -162,7 +162,7 @@ What to display? :: The original text.
 :::
 """,
     "files": [
-        lab("day37", "arabic_norm.py", task=[0, 1]),
+        lab("day37", "arabic_norm.py", task=0),
     ],
     "tasks": [
         "arabic_norm.py: diacritics, tatweel, alef, letters, digits",
@@ -180,7 +180,7 @@ What to display? :: The original text.
 }
 
 DAY38 = {
-    "id": "w6d3", "folder": "day38", "date": "2026-11-11", "weekday": "Wed",
+    "id": "w6d3", "folder": "day38",
     "title": "Arabic keyword search", "minutes": 75,
     "why": "Arabic glues articles and pronouns onto words. Without light stemming, BM25 sees والمدرسة and مدرسة as strangers.",
     "lesson": r"""
@@ -191,7 +191,7 @@ DAY38 = {
 ## Light stemming: peel prefixes and suffixes
 
 Not a full morphological analysis (that's heavy and slow). Just:
-- **Prefixes**: و (and), ف (so), ب (with), ل (for), ك (like), ال (the), and their combinations: وال، بال، لل...
+- **Prefixes**: و (and), ف (so), ب (with), ل (for), ال (the), and their combinations: وال، بال، لل...
 - **Suffixes**: pronouns and plurals: ها، هم، ات، ون، ين...
 - **A minimum stem length**, so short words don't get eaten.
 
@@ -211,11 +211,13 @@ Taking off coat, scarf and hat before getting on the scale. You only remove what
 
 ## The minimum length rule
 
-`ولد` (boy) starts with `و`, but it's part of the word. Strip it and you get `لد`, which matches nonsense. The `len >= 3` rule keeps it. Single-letter suffixes like `ه` and `ي` are even riskier: `مدرسه` (normalized) would lose its last letter. Leave them out.
+`ولد` (boy) starts with `و`, but it's part of the word. Strip it and you get `لد`, which matches nonsense. The `len >= 3` rule keeps it.
+
+One-letter prefixes need more care. `ك` starts `كتاب` and `كبير`, so today's lab never peels it, and it peels `ب`, `ل` and `ف` only when 5 letters are left. Single-letter suffixes like `ه` and `ي` are even riskier: `مدرسه` (normalized) would lose its last letter. Leave them out.
 
 :::predict You add a stemmer and recall@5 goes **down** on names (people, cities). Why?
 ---
-Names get stemmed too: `بنزرت` or `الكاف` lose letters and match other words. Stemming trades precision for recall. That's why you measure, and why hybrid search keeps embeddings in the mix.
+Names get stemmed too: `بنغازي` loses its `ب`, `الكاف` its `ال`, and they match other words. Stemming trades precision for recall. That's why you measure, and why hybrid search keeps embeddings in the mix.
 :::
 
 :::check
@@ -261,7 +263,7 @@ Stemming risk? :: Names and short words get over-matched.
 }
 
 DAY39 = {
-    "id": "w6d4", "folder": "day39", "notes_task": 2, "date": "2026-11-12", "weekday": "Thu",
+    "id": "w6d4", "folder": "day39", "notes_task": 2,
     "title": "Mixed text and Arabizi", "minutes": 75,
     "why": "Tunisian clients write Arabic, French, English and Arabizi in one message. Your pipeline has to know which is which.",
     "lesson": r"""
@@ -349,7 +351,7 @@ What do you do with Arabizi this week? :: Detect and count it; handle it later.
 }
 
 DAY40 = {
-    "id": "w6d5", "folder": "day40", "date": "2026-11-13", "weekday": "Fri",
+    "id": "w6d5", "folder": "day40",
     "title": "Chunking Arabic text", "minutes": 75,
     "why": "Character chunks cut Arabic sentences in half. Sentence-aware chunks keep meaning together and make better citations.",
     "lesson": r"""
@@ -412,7 +414,7 @@ doc_of("d12-c3")? :: d12
 :::
 """,
     "files": [
-        lab("day40", "arabic_index.py", task=[0, 1]),
+        lab("day40", "arabic_index.py", task=0),
     ],
     "tasks": [
         "arabic_index.py: split_sentences with Arabic punctuation, chunk_sentences with overlap",
@@ -430,7 +432,7 @@ doc_of("d12-c3")? :: d12
 }
 
 DAY41 = {
-    "id": "w6d6", "folder": "day41", "date": "2026-11-14", "weekday": "Sat",
+    "id": "w6d6", "folder": "day41",
     "title": "Evaluate on Arabic", "minutes": 180,
     "why": "Every choice this week (normalize, stem, chunk) was a guess until you measure it on real questions.",
     "lesson": r"""
@@ -500,7 +502,7 @@ Same questions every run? :: Fixed seed.
 :::
 """,
     "files": [
-        lab("day41", "arabic_eval.py", task=[0, 1]),
+        lab("day41", "arabic_eval.py", task=0),
     ],
     "tasks": [
         "arabic_eval.py: sample, document ranking, recall, answer found, comparison table",
@@ -518,7 +520,7 @@ Same questions every run? :: Fixed seed.
 }
 
 DAY42 = {
-    "id": "w6d7", "folder": "day42", "retest_task": 1, "date": "2026-11-15", "weekday": "Sun",
+    "id": "w6d7", "folder": "day42", "retest_task": 1,
     "title": "Phase 1 report", "minutes": 150,
     "why": "Phase 1 ends here. One honest page of numbers is what you'll show Anis, and what you'll reuse in Phase 2.",
     "lesson": r"""
@@ -592,6 +594,8 @@ Why write it? :: Phase 2 plan, interviews, and the update to Anis.
     "quiz": [
         {"q": "Which result line is most useful?", "options": ["'Retrieval is good'", "'recall@5 = 0.84'", "'recall@5 = 0.84 on 100 ARCD questions, document level'", "'84%'"], "answer": 2,
          "explain": "A number travels only with its context."},
+        {"q": "Which 'What didn't work' line helps Phase 2 most?", "options": ["Some questions were hard", "Arabizi questions retrieve nothing: 0 of 6", "The model is not good enough", "More work is needed"], "answer": 1,
+         "explain": "It is countable and has an example, so you can plan a fix and measure it again."},
     ],
     "retest": [
         {"q": "Why deduplicate ARCD contexts before indexing?", "options": ["To save disk", "Many questions share a paragraph; duplicates pollute the top k", "The API needs it", "To remove Arabic"], "answer": 1,
@@ -617,9 +621,8 @@ Why write it? :: Phase 2 plan, interviews, and the update to Anis.
     ],
 }
 
-WEEK6 = {
-    "n": 6, "phase": "Phase 1", "title": "Real Arabic data", "dates": "Nov 9-15",
+WEEK = {
+    "n": 6, "phase": "Phase 1", "title": "Real Arabic data",
     "goal": "Arabic RAG prototype with eval numbers.",
-    "gate": "Arabic RAG prototype with eval numbers",
     "days": [DAY36, DAY37, DAY38, DAY39, DAY40, DAY41, DAY42],
 }

@@ -18,14 +18,5 @@ print(clean)
 
 The running title on every page and the page numbers would otherwise end up inside your chunks, and in every embedding.
 
-## Your mission
-Write the page pipeline for your scanned documents.
-
-## Steps
-1. `needs_ocr` (letters in the text layer) and `text_quality`.
-2. `dehyphenate` and `remove_repeated_lines`.
-3. `process_pages` with an injected `ocr_fn` (so it's testable without Tesseract).
-4. Install Tesseract with Arabic and French, then **Run** on one real scanned contract. Read the pages flagged under 0.9.
-
-## Done when
-**Check** passes and you know which of your documents are scans and how good their OCR is.
+## On your project
+Install Tesseract with Arabic and French, then try one real scan in a terminal, from `work/day51`: `python ocr_pipeline.py contract.pdf`. Read every page scored under 0.9.

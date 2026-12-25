@@ -19,15 +19,5 @@ ok = [r for r in rows if r["price"] <= 2.0]
 print("best under 2 TND:", max(ok, key=lambda r: r["score"])["recipe"])
 ```
 
-## Your mission
-Run 8 configurations on your 50 questions and pick the one to keep.
-
-## Steps
-1. `config_grid`: `itertools.product`, build the name.
-2. `run_config`: loop items, call `answer_fn` and `grade_fn`, aggregate (recall only on answerable items).
-3. `results_table`: header, separator, one line per row, best `correct` first.
-4. `pick_best`: filter by p95, then max by `(correct, -cost_1k)`.
-5. **Run** (it takes a while: 8 configs x 50 questions). Commit `eval_results.md`.
-
-## Done when
-**Check** passes and `eval_results.md` holds your 8-row table.
+## On your project
+Add `run_on_my_pipeline()` on the last line and run the file: 8 configurations on your 50 questions. It takes a while, so start it before a break. It writes `eval_results.md`, and `per_question.json` for day 28.

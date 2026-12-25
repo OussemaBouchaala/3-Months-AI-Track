@@ -14,15 +14,5 @@ for r in rows:
 
 The `+` in `:+.2f` always prints the sign, so losses stand out as clearly as gains.
 
-## Your mission
-Compare 4 retrieval variants on 100 real Arabic questions.
-
-## Steps
-1. `sample_questions` with a fixed seed (the same 100 every run).
-2. `doc_ranking` and `doc_recall_at_k`: chunks → documents, then Week 4's recall.
-3. `answer_found` (span containment after normalization).
-4. `compare_table` with the Δ column.
-5. **Run** (needs day36, day40 outputs and Ollama). Save `arabic_results.md`.
-
-## Done when
-**Check** passes and `arabic_results.md` shows whether normalization and stemming helped.
+## On your project
+After days 36 and 40, with Ollama running, add `run_on_arcd()` on the last line. `arabic_results.md` then shows, on 100 real questions, how much normalization and stemming help.

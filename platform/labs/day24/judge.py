@@ -17,7 +17,7 @@ def judge_prompt(question, expected, answer, sources):
 
 
 def parse_judgment(reply):
-    """Find the first {...} block in the reply (re.search(r"\{.*\}", reply, re.S)), json.loads it.
+    r"""Find the first {...} block in the reply (re.search(r"\{.*\}", reply, re.S)), json.loads it.
     Return {"correct": 0/1, "faithful": 0/1, "reason": str}. Values like true/"1" become 1.
     Anything unparseable -> {"correct": 0, "faithful": 0, "reason": "unparseable judge reply"}."""
     # TODO

@@ -17,14 +17,5 @@ print({d: outcome(*v) for d, v in verdicts.items()})
 
 LLM judges have the same first-position bias. Judging both orders and only counting consistent wins removes it.
 
-## Your mission
-Compare your two candidate models on the golden dev set.
-
-## Steps
-1. `per_category` (where does each model win?).
-2. `parse_preference`, `debias`, `win_rate`.
-3. `paired`: which questions only one model gets right?
-4. Generate `answers_local.jsonl` and `answers_api.jsonl` with your pipeline (one line per question: id, question, sources, answer, category, correct), then **Run**.
-
-## Done when
-**Check** passes and you can say where the local model loses, by category.
+## On your project
+Save one line per question for each model (id, question, sources, answer, category, correct) in `answers_local.jsonl` and `answers_api.jsonl`, then run the file again: it uses them.

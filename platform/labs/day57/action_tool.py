@@ -186,10 +186,10 @@ class ActionDesk:
         return p is not None
 
 
-def run_with_my_api(url="http://127.0.0.1:8001"):
+def run_with_my_api(url="http://127.0.0.1:8003"):
     """The real action: book through your day 31 visits API, asking you to confirm.
 
-    Start the API first: `uvicorn visits_api:app --port 8001` in ../day31.
+    Start the API first: `uvicorn visits_api:app --port 8003` in ../day31.
 
     Note: needs the day 31 API running and a terminal to type "o".
     """
@@ -197,7 +197,9 @@ def run_with_my_api(url="http://127.0.0.1:8001"):
     execute = lambda tool, args: httpx.post(f"{url}/visits", json={
         "name": args["client_name"], "phone": args["phone"], "listing_ids": [args["listing_id"]], "when": args["when"]}, timeout=10).raise_for_status().json()
     desk = ActionDesk(execute)
-    p = desk.propose("book_visit", {"listing_id": "L12", "when": "2026-12-05T10:00", "client_name": "Amel", "phone": "22123456"})
+    day = datetime.now() + timedelta(days=2)
+    day += timedelta(days=day.weekday() == 6)       # closed on Sundays
+    p = desk.propose("book_visit", {"listing_id": "L12", "when": f"{day:%Y-%m-%d}T10:00", "client_name": "Amel", "phone": "22123456"})
     print(p)
     if p["status"] == "needs_confirmation" and input("Confirmer ? (o/n) ") == "o":
         print(desk.confirm(p["action_id"]))

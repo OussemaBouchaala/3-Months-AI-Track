@@ -13,14 +13,5 @@ print("pick:", max(ok, key=lambda n: (ok[n]["score"], -ok[n]["price"])))
 
 The best laptop overall (A) is out of budget. A recommendation that ignores the constraints is not a recommendation.
 
-## Your mission
-Run your 2-3 best configs once on the golden **test** set and produce the table you'll publish.
-
-## Steps
-1. `aggregate`, `missed_targets`.
-2. `choose`: hard constraints (latency, cost, citations), then accuracy.
-3. `results_table` with injected `ci_fn` (day66's bootstrap in `__main__`).
-4. Run the finalists on `golden_test.jsonl`, save `test_runs.json`, **Run**.
-
-## Done when
-**Check** passes and `results_table.md` names a recommended config, or says none meets the targets.
+## On your project
+Run your two or three finalists **once** on `golden_test.jsonl`, save their rows in `test_runs.json`, then run this file for the table you'll publish.

@@ -13,8 +13,8 @@ jobs:
   test:
     runs-on: ubuntu-latest              # a fresh Linux machine for every run
     steps:
-      - uses: actions/checkout@v4       # get the repository's code
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6       # get the repository's code
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip                    # reuse downloaded packages: faster runs
@@ -30,6 +30,6 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build image
         run: docker build -t assistant .

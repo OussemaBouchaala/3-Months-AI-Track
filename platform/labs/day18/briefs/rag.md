@@ -26,7 +26,7 @@ Turn retrieved chunks into a grounded, cited answer, and detect bad citations.
 2. `build_prompt`: rules, sources, question. Put `IDK` in the rules word for word.
 3. `parse_citations`: `re.findall`, `int`, unique, sorted.
 4. `answer`: retrieve, prompt, call, map cited numbers to chunk ids, set `valid`.
-5. **Run** with Ollama up (embeddings) and a model in ⚙ AI. The 4th question should get the IDK sentence.
+5. **Run** with Ollama up (embeddings) and a model chosen in ⚙. The 4th question should get the IDK sentence.
 
 ## Done when
 **Check** passes, and the car question gets "I don't know" instead of an invented answer.

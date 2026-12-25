@@ -7,7 +7,7 @@ from collections import Counter
 
 
 def tokenize(text):
-    """Lowercase, then every run of word characters: re.findall(r"\w+", text.lower()).
+    r"""Lowercase, then every run of word characters: re.findall(r"\w+", text.lower()).
     \w matches Arabic letters too."""
     # TODO
     ...

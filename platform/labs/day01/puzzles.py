@@ -1,4 +1,4 @@
-# Part D: write your 4 predictions in the yellow box (one line per puzzle), then Run.
+# Part D: write your 4 predictions in "What will it print?" (one line per puzzle), then Run.
 # After Run, Bench marks which lines of your prediction matched.
 # Then fill EXPLAIN below and press Check.
 

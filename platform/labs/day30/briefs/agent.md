@@ -23,14 +23,5 @@ for step in range(5):                       # hard limit: never loop forever
     print(step, reply["tool"], reply["args"], "->", obs)
 ```
 
-## Your mission
-Write the loop that lets a model use Monday's tools to answer a 2-step question.
-
-## Steps
-1. `system_prompt`: the protocol + every schema.
-2. `parse_action`: copy Monday's.
-3. `run_agent`: loop up to `max_steps`; handle answer / tool / invalid; record each step.
-4. **Run**: the model should call `rental_fee` and `deposit`, then answer 900 + 2,250 = 3,150 TND.
-
-## Done when
-**Check** passes, and the trace shows two tool calls and a correct total.
+## On your project
+Add `run_with_my_model()` on the last line and run the file. Watch the trace: does your model need a correction before it answers 900 + 2,250 = 3,150 TND?

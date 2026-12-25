@@ -9,7 +9,7 @@ stop it after too many steps.
 3. `run_agent`: the loop itself, with a safety limit on the number of steps.
 
 Running the file uses a **scripted fake model**, so you can follow every step without an
-AI key. `run_with_my_model()` runs the same loop with your ⚙ AI model and day 29's tools.
+AI key. `run_with_my_model()` runs the same loop with your AI model (⚙) and day 29's tools.
 """
 import json
 import re

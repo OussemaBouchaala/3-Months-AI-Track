@@ -1,25 +1,10 @@
-"""Full curriculum for Bench. Week 1 and Weeks 3+ live in curriculum_weekN.py; Week 2 is below.
-
-To add next week's daily plan: append day dicts to that week's "days" list
-(same shape as Week 1), or replace the file Claude sends you on Sunday.
-"""
-from curriculum_week1 import WEEK1
-from curriculum_week3 import WEEK3
-from curriculum_week4 import WEEK4
-from curriculum_week5 import WEEK5
-from curriculum_week6 import WEEK6
-from curriculum_week7 import WEEK7
-from curriculum_week8 import WEEK8
-from curriculum_week9 import WEEK9
-from curriculum_week10 import WEEK10
-from curriculum_week11 import WEEK11
-from curriculum_week12 import WEEK12
-from lab_files import lab
+"""Week 2: LLM basics and serving."""
+from course import lab
 
 PROJECT = "Document extraction service: messy real estate listings (Arabic, French, English) to clean JSON."
 
 DAY8 = {
-    "id": "w2d1", "folder": "day08", "notes_task": 4, "date": "2026-10-12", "weekday": "Mon",
+    "id": "w2d1", "folder": "day08", "notes_task": 4,
     "title": "First LLM API calls", "minutes": 75,
     "why": "Everything in Phase 1 sits on this: prompts, tokens, and cost.",
     "lesson": r"""
@@ -93,7 +78,7 @@ The model reads your whole input in one parallel pass, but it writes the output 
 
 ## Free models for learning
 
-You don't need to pay to learn this. In Bench, click **⚙ AI** in the header and pick one:
+You don't need to pay to learn this. In Bench, click **⚙** at the top right and pick one:
 
 - **Google Gemini**: free key from Google AI Studio, generous for learning.
 - **Groq**: free key, runs open models (Llama, Qwen) very fast.
@@ -111,7 +96,7 @@ print(msg.content[0].text, msg.usage.input_tokens, msg.usage.output_tokens)
 ```
 
 :::mistake
-Never paste an API key into a `.py` file you commit to GitHub: bots scan public repos for keys within minutes. Bench keeps your key in `bench/llm_settings.local.json`, which git ignores. In your own projects, use environment variables.
+Never paste an API key into a `.py` file you commit to GitHub: bots scan public repos for keys within minutes. Bench keeps your key in `platform/llm_settings.local.json`, which git ignores. In your own projects, use environment variables.
 :::
 
 ## Lock it in
@@ -131,7 +116,7 @@ Does the model remember the last call? :: No. Calls are stateless; you resend th
         lab("day08", "llm_basics.py", task=3),
     ],
     "tasks": [
-        "Connect a free model in Bench (⚙ AI in the header): [Google AI Studio key](https://aistudio.google.com/apikey), [Groq key](https://console.groq.com/keys) or [Ollama](https://ollama.com/download)",
+        "Connect a free model in Bench (⚙ at the top right): [Google AI Studio key](https://aistudio.google.com/apikey), [Groq key](https://console.groq.com/keys) or [Ollama](https://ollama.com/download)",
         "llm_basics.py: one call with a system prompt, tokens printed",
         "Compare temperature 0 vs 1.0",
         "Log tokens and cost per call",
@@ -148,7 +133,7 @@ Does the model remember the last call? :: No. Calls are stateless; you resend th
 }
 
 DAY9 = {
-    "id": "w2d2", "folder": "day09", "notes_task": 3, "date": "2026-10-13", "weekday": "Tue",
+    "id": "w2d2", "folder": "day09", "notes_task": 3,
     "title": "Structured output", "minutes": 75,
     "why": "Real systems need JSON they can trust, not free text.",
     "lesson": r"""
@@ -265,7 +250,7 @@ eval() on model output? :: Never: it executes untrusted text.
 }
 
 DAY10 = {
-    "id": "w2d3", "folder": "day10", "date": "2026-10-14", "weekday": "Wed",
+    "id": "w2d3", "folder": "day10",
     "title": "Run an open model yourself", "minutes": 75,
     "why": "Self-hosting is the cost and privacy alternative you'll compare against the API.",
     "lesson": r"""
@@ -311,7 +296,7 @@ print(resp.json()["message"]["content"])
 ```
 
 :::key
-Ollama also speaks the OpenAI format at `http://localhost:11434/v1`, which is why Bench can use it for the tutor: pick **Ollama** in ⚙ AI.
+Ollama also speaks the OpenAI format at `http://localhost:11434/v1`, which is why Bench can use it for the tutor: pick **Ollama** in ⚙.
 :::
 
 ## Quantization
@@ -361,7 +346,7 @@ Why is the first call slow? :: Cold start: the model loads into memory.
 }
 
 DAY11 = {
-    "id": "w2d4", "folder": "day11", "date": "2026-10-15", "weekday": "Thu",
+    "id": "w2d4", "folder": "day11",
     "title": "Wrap it in FastAPI", "minutes": 75,
     "why": "A model isn't a product until it's a service. Apply Day 2's async lesson for real.",
     "lesson": r"""
@@ -415,10 +400,10 @@ The status code tells the caller **whose fault** a failure is.
 **502**. The client did nothing wrong (not 4xx), and your server didn't crash either: the upstream model gave a bad answer. 500 means "my own code broke", which hides the real cause.
 :::
 
-Run the service in your terminal (Bench stops scripts after 60 s):
+Run the service in your terminal, so that it keeps running while you use Bench:
 
 ```bash
-cd ml-fundamentals-lab/day11
+cd work/day11
 uvicorn service:app --port 8002 --reload
 ```
 
@@ -452,7 +437,7 @@ Model too slow? :: 504 Gateway Timeout.
 }
 
 DAY12 = {
-    "id": "w2d5", "folder": "day12", "date": "2026-10-16", "weekday": "Fri",
+    "id": "w2d5", "folder": "day12",
     "title": "Measure", "minutes": 75,
     "why": "Anis asked for accuracy, cost, and latency. Today you produce that table.",
     "lesson": r"""
@@ -527,11 +512,13 @@ Local model cost? :: Write the hardware it ran on.
     "quiz": [
         {"q": "Why report p95 latency, not just the mean?", "options": ["It's always lower", "It shows the slow tail users actually feel", "It's easier to compute", "Providers require it"], "answer": 1,
          "explain": "A few very slow calls hide inside a mean."},
+        {"q": "A 20-call test gives p50 = 0.9 s and p95 = 5 s. What do you tell your manager?", "options": ["Every call takes about 0.9 s", "Usually about a second, but about 1 call in 20 takes 5 s or more", "The average call takes 5 s", "The model fails 5% of the time"], "answer": 1,
+         "explain": "p50 is the usual wait, p95 is where the slowest 5% begin."},
     ],
 }
 
 DAY13 = {
-    "id": "w2d6", "folder": "day13", "date": "2026-10-17", "weekday": "Sat",
+    "id": "w2d6", "folder": "day13",
     "title": "Ship it", "minutes": 180,
     "why": "A repo someone can run with one command is portfolio proof.",
     "lesson": r"""
@@ -620,11 +607,13 @@ Why host 0.0.0.0 in CMD? :: So the server accepts connections from outside the c
     "quiz": [
         {"q": "Inside Compose, how does the api container reach Ollama?", "options": ["http://localhost:11434", "http://ollama:11434", "http://127.0.0.1:11434", "It can't"], "answer": 1,
          "explain": "Each container has its own localhost; service names resolve on the Compose network."},
+        {"q": "You change one line in service.py. Why is the rebuild fast?", "options": ["Docker only compiles Python once", "The pip install layer comes before COPY service.py, so it is reused", "The image is not rebuilt", "The named volume keeps the code"], "answer": 1,
+         "explain": "Docker reuses every layer above the first one that changed."},
     ],
 }
 
 DAY14 = {
-    "id": "w2d7", "folder": "day14", "date": "2026-10-18", "weekday": "Sun",
+    "id": "w2d7", "folder": "day14",
     "title": "Retro and RAG prep", "minutes": 150,
     "why": "Week 3 is RAG. Embeddings and vector search are its foundation.",
     "lesson": r"""
@@ -690,40 +679,42 @@ pgvector? :: Postgres extension to store and search vectors.
         "Read about [embeddings](https://huggingface.co/blog/getting-started-with-embeddings) and cosine similarity; read the [pgvector README](https://github.com/pgvector/pgvector#readme)",
         "embeddings_intro.py: cosine similarity and ranking",
         "Choose and download the Arabic corpus for Weeks 3-6 ([Arabic datasets on Hugging Face](https://huggingface.co/datasets?language=language:ar))",
-        "Weekly retro: tick the tracker and [send Claude](https://claude.ai) your progress",
+        "Weekly retro: open the map and replay one level that is missing stars",
     ],
     "done_when": "The corpus is on disk and you know how pgvector stores and searches vectors.",
     "resources": [{"label": "pgvector", "url": "https://github.com/pgvector/pgvector"}],
     "quiz": [
         {"q": "Cosine similarity of two vectors pointing the same direction (any lengths)?", "options": ["0", "1", "-1", "Depends on length"], "answer": 1,
          "explain": "Cosine measures angle, not magnitude."},
+        {"q": "Why can a French question find an Arabic paragraph?", "options": ["The database translates it", "They share keywords", "A multilingual model puts texts with the same meaning close together", "pgvector knows both languages"], "answer": 2,
+         "explain": "The language disappears in the vector; the meaning stays."},
+    ],
+    "retest": [
+        {"q": "The same listing costs about twice as many tokens in Arabic as in English. Why?", "options": ["Arabic text is longer", "The tokenizer cuts Arabic into smaller pieces", "Providers charge more for Arabic", "The model answers twice"], "answer": 1,
+         "explain": "Tokenizers saw less Arabic, so words are split into more tokens, and you pay per token."},
+        {"q": "You extract a price from a listing. Which temperature?", "options": ["0", "0.7", "1", "It makes no difference"], "answer": 0,
+         "explain": "Extraction has one right answer: you want the most likely tokens every time."},
+        {"q": "The model returns {\"price\": \"90k\"} but your schema wants an integer. What does the code do?", "options": ["Save it as it is", "Return 90000 without telling anyone", "Send the validation error back to the model and retry once", "Remove the schema"], "answer": 2,
+         "explain": "Validate, tell the model what was wrong, retry once, then fail clearly."},
+        {"q": "A listing doesn't mention the surface. What should surface_m2 be?", "options": ["0", "An average for the city", "null", "The model's best guess"], "answer": 2,
+         "explain": "Optional fields need a way to say 'not in the text'; otherwise the model invents a value."},
+        {"q": "When is a small local model the better choice?", "options": ["When you need the best accuracy", "When the data can't leave the machine", "When users need the fastest answers on a laptop", "Never"], "answer": 1,
+         "explain": "Privacy and a fixed cost are its strengths; accuracy and speed on a laptop usually aren't."},
+        {"q": "Your service calls the model with requests.post inside async def. What happens under load?", "options": ["Nothing special", "Every other request waits, because the event loop is blocked", "Python starts more threads", "The model answers faster"], "answer": 1,
+         "explain": "Use httpx.AsyncClient with await, as in Week 1 Day 2."},
+        {"q": "The model is too slow and your service gives up waiting. Which status code?", "options": ["422", "500", "502", "504"], "answer": 3,
+         "explain": "504 Gateway Timeout: the service behind yours didn't answer in time. 502 is for an unusable answer."},
+        {"q": "Mean latency is 1.6 s, p50 is 0.9 s. What does that tell you?", "options": ["The measurement is wrong", "A few very slow calls pull the mean up", "Most calls take 1.6 s", "The model is getting slower"], "answer": 1,
+         "explain": "Half the calls take under 0.9 s; look at p95 to see the slow ones."},
+        {"q": "In Docker Compose, the api container calls http://localhost:11434 and gets 'connection refused'. Fix?", "options": ["Open port 11434 on your laptop", "Call http://ollama:11434", "Restart Docker", "Put both programs in one image"], "answer": 1,
+         "explain": "Inside a container, localhost is the container itself. Other services are reached by name."},
+        {"q": "cosine([1, 0], [0, 5]) is...", "options": ["0", "1", "5", "-1"], "answer": 0,
+         "explain": "The vectors are at a right angle: unrelated, whatever their lengths."},
     ],
 }
 
-WEEK2 = {
-    "n": 2, "phase": "Phase 1", "title": "LLM basics and serving", "dates": "Oct 12-18",
+WEEK = {
+    "n": 2, "phase": "Phase 1", "title": "LLM basics and serving",
     "goal": PROJECT,
-    "gate": "Repo with a results table for API vs local model",
     "days": [DAY8, DAY9, DAY10, DAY11, DAY12, DAY13, DAY14],
 }
-
-
-def roadmap_week(n, phase, title, dates, goal, tasks, gate):
-    return {"n": n, "phase": phase, "title": title, "dates": dates, "goal": goal,
-            "gate": gate, "days": [], "tasks": tasks}
-
-
-CURRICULUM = [
-    WEEK1,
-    WEEK2,
-    WEEK3,
-    WEEK4,
-    WEEK5,
-    WEEK6,
-    WEEK7,
-    WEEK8,
-    WEEK9,
-    WEEK10,
-    WEEK11,
-    WEEK12,
-]

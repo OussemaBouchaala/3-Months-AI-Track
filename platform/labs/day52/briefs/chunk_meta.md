@@ -20,15 +20,5 @@ for c in out:
 
 "Steam twice." alone is meaningless to an embedding model; "Couscous > Steps / Steam twice." isn't.
 
-## Your mission
-Turn `parsed.jsonl` into chunks that carry their document, section, language and hash.
-
-## Steps
-1. `split_sections` with the `HEADING` pattern (adjust it to your documents' headings).
-2. `content_hash`.
-3. `make_chunks` with an injected chunker and language detector (Week 6's).
-4. `dedupe_chunks`: the same clause in 40 contracts should be stored once.
-5. **Run** and read 5 chunks' `embed_text`.
-
-## Done when
-**Check** passes and `chunks.json` exists with sections filled for most chunks.
+## On your project
+Adapt the `HEADING` pattern to your documents, run the file, and read the `embed_text` of five chunks.

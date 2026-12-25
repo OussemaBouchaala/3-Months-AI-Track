@@ -12,9 +12,5 @@ def percentile(values, p):
 print(percentile([3, 1, 2], 50), percentile([], 95))
 ```
 
-## Your mission
-Read `core.py`. Don't change it: today's lab is `test_core.py`.
-
-## Steps
-1. Open this file once so Bench saves it next to `test_core.py`.
-2. For each function, write down one behavior that would hurt the agency if it broke.
+## On your project
+For each function, name one mistake that would hurt the agency. The tests of the next file catch exactly those.

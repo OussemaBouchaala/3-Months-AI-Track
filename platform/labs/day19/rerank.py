@@ -1,5 +1,5 @@
 # Retrieve wide (top 10), then rerank with a model that reads question AND passage together.
-# Check uses fake scores. Run uses your ⚙ AI model as the reranker (slow but free).
+# Check uses fake scores. Run uses your AI model (⚙) as the reranker (slow but free).
 import json
 import re
 

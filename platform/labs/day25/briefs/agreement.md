@@ -16,14 +16,5 @@ print(f"agreement {p_o:.2f}, chance {p_e:.2f}, kappa {kappa:.2f}")
 
 80% agreement, kappa below 0: they never agree on a fracture. That's the trap kappa catches.
 
-## Your mission
-Measure whether your judge grades like you do.
-
-## Steps
-1. Run your RAG on 20 test questions; grade each answer yourself (1/0) **before** looking at the judge.
-2. Run the judge on the same 20; fill both lists.
-3. `agreement`, `confusion`, `cohen_kappa`, `verdict`.
-4. **Run**. If the verdict isn't "trust", read the disagreements and improve `judge_prompt` (e.g. add 2 graded examples).
-
-## Done when
-**Check** passes with your 20 + 20 labels, and you know if the judge is too kind or too harsh.
+## On your project
+Grade 20 answers of your RAG yourself, 1 or 0, **before** you look at the judge. Put both lists in `MY_LABELS` and `JUDGE_LABELS`, then run the file. If the verdict isn't "trust", read the disagreements and add two graded examples to the judge's prompt.

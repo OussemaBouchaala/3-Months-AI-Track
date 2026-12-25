@@ -16,14 +16,5 @@ for cause, n in counts:
 
 Fixing deliveries alone removes 56% of complaints. The Pareto list tells you where one week of work pays most.
 
-## Your mission
-Explain your failures on the golden dev set and pick the one fix for Week 10.
-
-## Steps
-1. `classify` with the priority order (one label per case).
-2. `taxonomy`, `pareto`.
-3. `failure_rate_by` (language, document type) and `examples`.
-4. Write `../day64/per_question.jsonl` from your best grid run (one line per question with these fields), then **Run**. Read 3 examples of the top category.
-
-## Done when
-**Check** passes and you know the top failure category, with 3 real examples read.
+## On your project
+Write `../day64/per_question.jsonl` from your best configuration (one line per question, with the fields of the demo), run the file, and read three examples of the top category.

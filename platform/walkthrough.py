@@ -1,150 +1,69 @@
-"""Study mode: split a documented lab file into walkthrough steps, and run one step's examples.
+"""Splits a complete lab file into the parts shown beside the editor: one per function or class.
 
-A study file documents each function with a docstring like this:
+The explanation is the docstring (Markdown is fine); its `>>>` examples can be run one by one:
 
     def agreement(a, b):
         \"\"\"Share of positions where a and b hold the same label.
 
-        Plain-English explanation (Markdown is fine).
-
-        Example:
+        Example (a lazy judge):
             >>> agreement([1, 0, 1], [1, 1, 1])
             0.67
         \"\"\"
 
-`steps(code)` turns the file into one step per function or class (explanation, code
-without the docstring, and the >>> examples). Run as a script, this module imports a
-lab file and runs the examples of one step, printing the results as JSON:
-
-    python walkthrough.py <file.py> <qualified name>
+`# doctest: +SKIP` marks an example whose output depends on the learner's own files: it runs
+too, but its output isn't compared with the docstring's.
 """
 import ast
 import doctest
 import inspect
-import io
-import json
 import re
-import sys
 import textwrap
-import traceback
-from contextlib import redirect_stderr, redirect_stdout
 
-MARK = "@@BENCH_EXAMPLES@@"
-_parser = doctest.DocTestParser()
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
-def _split_doc(doc: str):
-    """Docstring -> (explanation in Markdown, examples as [{"source", "want"}], the example's note).
-
-    The note is the text in brackets after "Example", e.g. "Example (a lazy judge):"."""
+def split_doc(doc):
+    """A docstring as {"explain": Markdown, "note": text in brackets after "Example", "examples": [...]}."""
     doc = inspect.cleandoc(doc or "")
-    lines, text = doc.splitlines(), []
-    for line in lines:
-        if line.strip().startswith(">>>"):
-            break
-        text.append(line)
-    while text and not text[-1].strip():
-        text.pop()
-    note = ""
-    m = re.match(r"^Examples?\b\s*(?:\((.*)\))?\s*:$", text[-1].strip()) if text else None
-    if m:
-        text.pop()
-        note = m.group(1) or ""
-    # "# doctest: +SKIP" marks an example whose output depends on your own files: it still
-    # runs, but its output is shown as it is instead of being compared.
-    examples = [{"source": re.sub(r"\s*# doctest:.*$", "", e.source.rstrip("\n"), flags=re.M),
-                 "want": e.want.replace("<BLANKLINE>", "").rstrip("\n"),
-                 "yours": bool(e.options.get(doctest.SKIP))}
-                for e in _parser.get_examples(doc)]
-    return "\n".join(text).strip(), examples, note
+    explain = re.split(r"^\s*>>>", doc, maxsplit=1, flags=re.M)[0].rstrip()
+    heading = re.search(r"(?:^|\n)Examples?\b[ \t]*(?:\((.*)\))?[ \t]*:$", explain)
+    return {
+        "explain": explain[:heading.start()].rstrip() if heading else explain,
+        "note": heading[1] or "" if heading else "",
+        "examples": [{"source": re.sub(r"\s*# doctest:.*$", "", example.source.rstrip("\n"), flags=re.M),
+                      "want": example.want.replace("<BLANKLINE>", "").rstrip("\n"),
+                      "yours": bool(example.options.get(doctest.SKIP))}
+                     for example in doctest.DocTestParser().get_examples(doc)],
+    }
 
 
-def _code_without_doc(code_lines, node):
-    start, end = node.lineno, node.end_lineno
-    if node.decorator_list:
-        start = node.decorator_list[0].lineno
-    body = node.body
-    skip = set()
-    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
-            and isinstance(body[0].value.value, str):
-        skip = set(range(body[0].lineno, body[0].end_lineno + 1))
-    return textwrap.dedent("\n".join(code_lines[i - 1] for i in range(start, end + 1) if i not in skip)).rstrip()
-
-
-def _signature(node):
-    if isinstance(node, ast.ClassDef):
-        return f"class {node.name}"
-    return f"{node.name}({ast.unparse(node.args)})"
-
-
-def steps(code: str) -> dict:
-    """The walkthrough of a file: {"intro", "steps": [...], "main"} or {"error"}."""
+def steps(code):
+    """{"intro", "steps": [{"name", "signature", "code", "explain", "note", "examples"}], "main"} or {"error"}."""
     try:
         tree = ast.parse(code)
-    except SyntaxError as exc:
-        return {"error": f"Line {exc.lineno}: {exc.msg}"}
-    code_lines = code.splitlines()
-    intro, _, _ = _split_doc(ast.get_docstring(tree) or "")
-    out, main = [], ""
+    except SyntaxError as error:
+        return {"error": f"Line {error.lineno}: {error.msg}"}
+    lines, found, main = code.splitlines(), [], ""
+
+    def span(node):
+        return range(min(n.lineno for n in (node, *getattr(node, "decorator_list", ()))), node.end_lineno + 1)
+
+    def add(node, owner=""):
+        methods = [n for n in node.body if isinstance(node, ast.ClassDef) and isinstance(n, FUNCTIONS)
+                   and ast.get_docstring(n) and not n.name.startswith("__")]
+        # Shown elsewhere: the docstring is the explanation, and a documented method is a part of its own.
+        hidden = {i for n in (*methods, *(node.body[:1] if ast.get_docstring(node) else ())) for i in span(n)}
+        source = textwrap.dedent("\n".join(lines[i - 1] for i in span(node) if i not in hidden)).rstrip()
+        name = owner + node.name
+        found.append({"name": name, "code": re.sub(r"\n{3,}", "\n\n", source),
+                      "signature": f"class {name}" if isinstance(node, ast.ClassDef) else f"{name}({ast.unparse(node.args)})",
+                      **split_doc(ast.get_docstring(node))})
+        for method in methods:
+            add(method, name + ".")
+
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            text, examples, note = _split_doc(ast.get_docstring(node) or "")
-            out.append({"name": node.name, "kind": "class" if isinstance(node, ast.ClassDef) else "function",
-                        "signature": _signature(node), "explain": text, "examples": examples, "note": note,
-                        "code": _code_without_doc(code_lines, node)})
-            if isinstance(node, ast.ClassDef):
-                for sub in node.body:
-                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(sub) \
-                            and not sub.name.startswith("__"):
-                        text, examples, note = _split_doc(ast.get_docstring(sub))
-                        out.append({"name": f"{node.name}.{sub.name}", "kind": "method",
-                                    "signature": f"{node.name}.{_signature(sub)}", "explain": text,
-                                    "examples": examples, "note": note, "code": _code_without_doc(code_lines, sub)})
+        if isinstance(node, (*FUNCTIONS, ast.ClassDef)):
+            add(node)
         elif isinstance(node, ast.If) and "__main__" in ast.unparse(node.test):
-            main = "\n".join(code_lines[node.lineno - 1:node.end_lineno])
-    return {"intro": intro, "steps": out, "main": main}
-
-
-def _normalize(s: str) -> str:
-    return " ".join(s.split())
-
-
-def run_examples(path: str, qualname: str) -> list:
-    """Import the file (its __main__ block does not run) and run one step's examples."""
-    import importlib.util
-    import os
-
-    sys.path.insert(0, os.getcwd())
-    name = os.path.splitext(os.path.basename(path))[0]
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    obj = module
-    for part in qualname.split("."):
-        obj = getattr(obj, part)
-    _, examples, _ = _split_doc(inspect.getdoc(obj) or "")
-    globs = dict(module.__dict__)
-    results = []
-    for ex in examples:
-        buf = io.StringIO()
-        try:
-            with redirect_stdout(buf), redirect_stderr(buf):
-                exec(compile(ex["source"], "<example>", "single"), globs)
-            got, error = buf.getvalue().rstrip("\n"), False
-        except Exception as exc:
-            tb = traceback.format_exception_only(type(exc), exc)[-1].strip()
-            got, error = (buf.getvalue() + tb).rstrip("\n"), True
-        ok = ex["yours"] or (ex["want"] == "" if not got else _normalize(got) == _normalize(ex["want"]))
-        if ex["want"].startswith("Traceback"):
-            ok = error and _normalize(ex["want"].splitlines()[-1]) == _normalize(got.splitlines()[-1])
-        results.append({**ex, "got": got, "ok": ok, "error": error})
-    return results
-
-
-if __name__ == "__main__":
-    try:
-        payload = {"results": run_examples(sys.argv[1], sys.argv[2])}
-    except Exception:
-        payload = {"error": traceback.format_exc(limit=3)}
-    print(MARK + json.dumps(payload))
+            main = "\n".join(lines[node.lineno - 1:node.end_lineno])
+    return {"intro": split_doc(ast.get_docstring(tree))["explain"], "steps": found, "main": main}

@@ -1,8 +1,8 @@
-"""Week 8: Build I, ingestion and retrieval end to end (Nov 23-29, 2026)."""
-from lab_files import lab
+"""Week 8: Build I, ingestion and retrieval end to end."""
+from course import lab
 
 DAY50 = {
-    "id": "w8d1", "folder": "day50", "date": "2026-11-23", "weekday": "Mon",
+    "id": "w8d1", "folder": "day50",
     "title": "Parsing real documents", "minutes": 75,
     "why": "Your client's knowledge is locked in PDFs, Word files and web pages. Bad parsing quietly poisons everything after it.",
     "lesson": r"""
@@ -67,7 +67,7 @@ A broken file in a batch? :: Skip it with a reason; continue.
 :::
 """,
     "files": [
-        lab("day50", "parse_docs.py", task=[0, 1]),
+        lab("day50", "parse_docs.py", task=0),
     ],
     "tasks": [
         "parse_docs.py: detect_type, html_to_text, docx_to_text",
@@ -86,7 +86,7 @@ A broken file in a batch? :: Skip it with a reason; continue.
 }
 
 DAY51 = {
-    "id": "w8d2", "folder": "day51", "notes_task": 2, "date": "2026-11-24", "weekday": "Tue",
+    "id": "w8d2", "folder": "day51", "notes_task": 2,
     "title": "OCR for scans", "minutes": 75,
     "why": "Most signed contracts are scans. Without OCR they're invisible to search, and nobody notices until a client asks.",
     "lesson": r"""
@@ -166,7 +166,7 @@ Low quality score? :: Index but flag for a human.
 }
 
 DAY52 = {
-    "id": "w8d3", "folder": "day52", "date": "2026-11-25", "weekday": "Wed",
+    "id": "w8d3", "folder": "day52",
     "title": "Chunks with metadata", "minutes": 75,
     "why": "A chunk that knows its document and section can be filtered, cited and debugged. One that doesn't is just text.",
     "lesson": r"""
@@ -255,7 +255,7 @@ What's displayed? :: The plain chunk text, not the header.
 }
 
 DAY53 = {
-    "id": "w8d4", "folder": "day53", "notes_task": 2, "date": "2026-11-26", "weekday": "Thu",
+    "id": "w8d4", "folder": "day53", "notes_task": 2,
     "title": "Incremental indexing", "minutes": 75,
     "why": "Documents change every week. Re-embedding everything each time is slow, costly, and makes you avoid updating.",
     "lesson": r"""
@@ -319,7 +319,7 @@ Deleted file? :: Remove its chunks from the index.
 :::
 """,
     "files": [
-        lab("day53", "indexer.py", task=[0, 1]),
+        lab("day53", "indexer.py", task=0),
     ],
     "tasks": [
         "indexer.py: file_hash, build_manifest, plan",
@@ -337,7 +337,7 @@ Deleted file? :: Remove its chunks from the index.
 }
 
 DAY54 = {
-    "id": "w8d5", "folder": "day54", "date": "2026-11-27", "weekday": "Fri",
+    "id": "w8d5", "folder": "day54",
     "title": "Citations you can trust", "minutes": 75,
     "why": "An agent will show the citation to a client. A wrong or decorative citation is worse than none.",
     "lesson": r"""
@@ -416,7 +416,7 @@ Overlap's blind spot? :: Negations and wrong numbers.
 }
 
 DAY55 = {
-    "id": "w8d6", "folder": "day55", "date": "2026-11-28", "weekday": "Sat",
+    "id": "w8d6", "folder": "day55",
     "title": "The pipeline as a service", "minutes": 180,
     "why": "Next week a UI and a tool call this. One endpoint, testable without a database, is what makes Week 9 easy.",
     "lesson": r"""
@@ -504,7 +504,7 @@ Why Pydantic for the body? :: Length limits and k range return 422 automatically
 }
 
 DAY56 = {
-    "id": "w8d7", "folder": "day56", "retest_task": 1, "date": "2026-11-29", "weekday": "Sun",
+    "id": "w8d7", "folder": "day56", "retest_task": 1,
     "title": "Smoke test and retro", "minutes": 150,
     "why": "Before adding a UI and a tool, prove the path works end to end with one command.",
     "lesson": r"""
@@ -582,6 +582,8 @@ Flaky check? :: Exact sentences; check key facts instead.
     "quiz": [
         {"q": "A smoke test answers...", "options": ["How accurate is it?", "Is the whole path alive and sane?", "Which model is best?", "How much does it cost?"], "answer": 1,
          "explain": "Quality is Week 10's job."},
+        {"q": "The smoke test expects the exact sentence 'deux mois de loyer' and fails one day in three. Best fix?", "options": ["Run it until it passes", "Check the key fact ('2' or 'deux') instead of the sentence", "Delete the case", "Use a bigger model"], "answer": 1,
+         "explain": "The model rephrases. The fact stays the same."},
     ],
     "retest": [
         {"q": "A file named .docx starts with %PDF. Your parser should...", "options": ["Fail", "Treat it as a PDF", "Treat it as Word", "Skip it"], "answer": 1,
@@ -607,9 +609,8 @@ Flaky check? :: Exact sentences; check key facts instead.
     ],
 }
 
-WEEK8 = {
-    "n": 8, "phase": "Phase 2", "title": "Build I", "dates": "Nov 23-29",
+WEEK = {
+    "n": 8, "phase": "Phase 2", "title": "Build I",
     "goal": "Ingestion and retrieval working end to end.",
-    "gate": "End-to-end path works",
     "days": [DAY50, DAY51, DAY52, DAY53, DAY54, DAY55, DAY56],
 }

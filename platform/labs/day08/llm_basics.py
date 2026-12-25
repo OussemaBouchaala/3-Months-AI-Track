@@ -1,7 +1,7 @@
 # Week 2 project: Document extraction service: messy real estate listings (Arabic, French, English) to clean JSON.
 # Check tests call_cost and the logging without calling any API.
-# Run makes real calls with the free model you chose in Bench (⚙ AI in the header). No key in this file.
-MODEL = "auto"              # "auto" = the model chosen in ⚙ AI. Or write a model name from "List models".
+# Run makes real calls with the free model you chose in Bench (⚙ at the top right). No key in this file.
+MODEL = "auto"              # "auto" = the model chosen in ⚙. Or write a model name from "List models".
 # Free tiers cost $0, but price it as if you were paying, to learn the habit.
 PRICE_IN_PER_M = 0.30       # TODO: a paid model's input price in $ per 1M tokens (e.g. Gemini Flash, Claude Haiku)
 PRICE_OUT_PER_M = 2.50      # TODO: its output price in $ per 1M tokens
@@ -32,7 +32,7 @@ def log_call(text, tokens_in, tokens_out):
 
 
 if __name__ == "__main__":
-    from bench_llm import get_client  # Bench's client: Gemini, Groq, Ollama... whatever you chose in ⚙ AI
+    from bench_llm import get_client  # Bench's client: Gemini, Groq, Ollama... whatever you chose in ⚙
 
     client = get_client()
 

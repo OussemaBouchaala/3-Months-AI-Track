@@ -1,5 +1,5 @@
 # Retrieval-augmented generation: find the right chunks, then answer ONLY from them, with citations.
-# Check uses a fake retriever and a fake model. Run uses Ollama embeddings + your ⚙ AI model.
+# Check uses a fake retriever and a fake model. Run uses Ollama embeddings + your AI model (⚙).
 import json
 import re
 

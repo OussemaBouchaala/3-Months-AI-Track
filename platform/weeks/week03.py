@@ -1,11 +1,11 @@
-"""Week 3: RAG from scratch (Oct 19-25, 2026).
+"""Week 3: RAG from scratch.
 
 The corpus is labs/day15/handbook.md, a fictional trilingual agency handbook, so the
 pipeline works before the real Arabic corpus arrives in Week 6."""
-from lab_files import lab
+from course import lab
 
 DAY15 = {
-    "id": "w3d1", "folder": "day15", "notes_task": 3, "date": "2026-10-19", "weekday": "Mon",
+    "id": "w3d1", "folder": "day15", "notes_task": 3,
     "title": "Chunking", "minutes": 75,
     "why": "Retrieval can only find what you cut well. Bad chunks are the most common reason RAG fails.",
     "lesson": r"""
@@ -98,7 +98,7 @@ Best chunk size? :: Measure it (Week 4). Start around 200-800 characters for pro
 }
 
 DAY16 = {
-    "id": "w3d2", "folder": "day16", "date": "2026-10-20", "weekday": "Tue",
+    "id": "w3d2", "folder": "day16",
     "title": "Multilingual embeddings", "minutes": 75,
     "why": "Your clients ask in Arabic, French and English about documents in all three. The embedding model is what makes that work.",
     "lesson": r"""
@@ -186,7 +186,7 @@ e5's special requirement? :: Prefixes "query: " and "passage: ".
 }
 
 DAY17 = {
-    "id": "w3d3", "folder": "day17", "date": "2026-10-21", "weekday": "Wed",
+    "id": "w3d3", "folder": "day17",
     "title": "Vector search with pgvector", "minutes": 75,
     "why": "A NumPy matrix lives in memory and dies with the script. A database keeps vectors next to their text and metadata.",
     "lesson": r"""
@@ -285,7 +285,7 @@ HNSW? :: An approximate nearest-neighbour index: much faster, tiny recall loss.
 }
 
 DAY18 = {
-    "id": "w3d4", "folder": "day18", "notes_task": 3, "date": "2026-10-22", "weekday": "Thu",
+    "id": "w3d4", "folder": "day18", "notes_task": 3,
     "title": "Generate answers with citations", "minutes": 75,
     "why": "Retrieval finds the chunks; the answer must come from them, and say where, or nobody can trust it.",
     "lesson": r"""
@@ -362,11 +362,11 @@ Answer language? :: The language of the question.
     "tasks": [
         "rag.py: numbered sources, strict prompt, citations parsed",
         "Answer 4 questions (EN, FR, AR, and one the handbook can't answer)",
-        "Read [Anthropic: reduce hallucinations](https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)",
+        "Read [Anthropic: reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)",
         "Notes: one answer that was wrong or badly cited, and why",
     ],
     "done_when": "Every answer cites real sources, and the car question gets the IDK sentence.",
-    "resources": [{"label": "Reduce hallucinations (Anthropic docs)", "url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"}],
+    "resources": [{"label": "Reduce hallucinations (Anthropic docs)", "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"}],
     "quiz": [
         {"q": "The answer cites [5] but only 3 sources were given. What do you do?", "options": ["Accept it", "Mark the answer invalid: the citation doesn't exist", "Retrieve 5 sources next time", "Remove the citation and accept"], "answer": 1,
          "explain": "A citation to a non-existent source is a hallucination signal."},
@@ -376,7 +376,7 @@ Answer language? :: The language of the question.
 }
 
 DAY19 = {
-    "id": "w3d5", "folder": "day19", "notes_task": 2, "date": "2026-10-23", "weekday": "Fri",
+    "id": "w3d5", "folder": "day19", "notes_task": 2,
     "title": "Add a reranker", "minutes": 75,
     "why": "Embeddings are fast but shallow. A reranker reads the question and passage together and fixes the order.",
     "lesson": r"""
@@ -404,7 +404,7 @@ About **60 s** (3,000 / 10 x 0.2 s). Way too slow for a chat. That's why the rer
 
 ## Your reranker today
 
-Production systems use a dedicated cross-encoder like **bge-reranker-v2-m3** (multilingual). Today you use your ⚙ AI model as a 0-10 judge: same idea, no new install.
+Production systems use a dedicated cross-encoder like **bge-reranker-v2-m3** (multilingual). Today you use your AI model (⚙) as a 0-10 judge: same idea, no new install.
 
 ```python
 import re
@@ -460,7 +460,7 @@ Reranker temperature? :: 0.
 }
 
 DAY20 = {
-    "id": "w3d6", "folder": "day20", "notes_task": 2, "date": "2026-10-24", "weekday": "Sat",
+    "id": "w3d6", "folder": "day20", "notes_task": 2,
     "title": "Hybrid search, end to end", "minutes": 180,
     "why": "Vectors miss exact terms like 'CIN' or '150 TND'. Keywords miss meaning. Together they cover each other.",
     "lesson": r"""
@@ -544,7 +544,7 @@ When do vectors win? :: Paraphrases and other languages.
 }
 
 DAY21 = {
-    "id": "w3d7", "folder": "day21", "retest_task": 2, "date": "2026-10-25", "weekday": "Sun",
+    "id": "w3d7", "folder": "day21", "retest_task": 2,
     "title": "Retro and your first test set", "minutes": 150,
     "why": "Week 4 measures your RAG. You can't measure without questions whose answers you know.",
     "lesson": r"""
@@ -647,9 +647,8 @@ Fixing the test set after results? :: Never. Freeze and version it.
     ],
 }
 
-WEEK3 = {
-    "n": 3, "phase": "Phase 1", "title": "RAG from scratch", "dates": "Oct 19-25",
+WEEK = {
+    "n": 3, "phase": "Phase 1", "title": "RAG from scratch",
     "goal": "Working RAG over a small document set.",
-    "gate": "Working RAG",
     "days": [DAY15, DAY16, DAY17, DAY18, DAY19, DAY20, DAY21],
 }

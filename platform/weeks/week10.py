@@ -1,8 +1,8 @@
-"""Week 10: Evaluate (Dec 7-13, 2026)."""
-from lab_files import lab
+"""Week 10: Evaluate."""
+from course import lab
 
 DAY64 = {
-    "id": "w10d1", "folder": "day64", "date": "2026-12-07", "weekday": "Mon",
+    "id": "w10d1", "folder": "day64",
     "title": "The experiment grid", "minutes": 75,
     "why": "Anis asked for a comparison. Running configs by hand, one by one, you'll lose track of which number came from what.",
     "lesson": r"""
@@ -65,7 +65,7 @@ Grid runs on? :: Dev. Finalists on test, once.
 :::
 """,
     "files": [
-        lab("day64", "experiment_grid.py", task=[0, 1]),
+        lab("day64", "experiment_grid.py", task=0),
     ],
     "tasks": [
         "experiment_grid.py: expand, filter, name, key",
@@ -83,7 +83,7 @@ Grid runs on? :: Dev. Finalists on test, once.
 }
 
 DAY65 = {
-    "id": "w10d2", "folder": "day65", "notes_task": 2, "date": "2026-12-08", "weekday": "Tue",
+    "id": "w10d2", "folder": "day65", "notes_task": 2,
     "title": "Local vs API model", "minutes": 75,
     "why": "The privacy-vs-quality question is the one the agency will ask. Answer it on their questions, per category.",
     "lesson": r"""
@@ -144,7 +144,7 @@ Fair comparison? :: Same prompt and retrieval, only the model changes.
 :::
 """,
     "files": [
-        lab("day65", "compare_models.py", task=[0, 1]),
+        lab("day65", "compare_models.py", task=0),
     ],
     "tasks": [
         "compare_models.py: per_category, paired",
@@ -162,7 +162,7 @@ Fair comparison? :: Same prompt and retrieval, only the model changes.
 }
 
 DAY66 = {
-    "id": "w10d3", "folder": "day66", "date": "2026-12-09", "weekday": "Wed",
+    "id": "w10d3", "folder": "day66",
     "title": "Confidence intervals", "minutes": 75,
     "why": "On 40 questions, a 4-point difference can be pure luck. Intervals stop you from shipping noise.",
     "lesson": r"""
@@ -242,7 +242,7 @@ Significant? :: 0 outside the difference interval.
 }
 
 DAY67 = {
-    "id": "w10d4", "folder": "day67", "notes_task": 2, "date": "2026-12-10", "weekday": "Thu",
+    "id": "w10d4", "folder": "day67", "notes_task": 2,
     "title": "The cost model", "minutes": 75,
     "why": "The agency will ask \"how much per month?\". Answer in TND, for their volume, with the point where the answer changes.",
     "lesson": r"""
@@ -312,8 +312,8 @@ What triples with volume? :: API cost; local stays flat until capacity.
         "Measure your real average tokens per question from the logs and re-run",
     ],
     "done_when": "A monthly cost table for your volume, and the break-even volume.",
-    "resources": [{"label": "Anthropic pricing", "url": "https://www.anthropic.com/pricing"},
-                  {"label": "Prompt caching", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"}],
+    "resources": [{"label": "Anthropic pricing", "url": "https://platform.claude.com/docs/en/about-claude/pricing"},
+                  {"label": "Prompt caching", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"}],
     "quiz": [
         {"q": "Which grows linearly with volume?", "options": ["Local electricity", "API cost", "Hardware cost", "Neither"], "answer": 1,
          "explain": "You pay per token."},
@@ -323,7 +323,7 @@ What triples with volume? :: API cost; local stays flat until capacity.
 }
 
 DAY68 = {
-    "id": "w10d5", "folder": "day68", "date": "2026-12-11", "weekday": "Fri",
+    "id": "w10d5", "folder": "day68",
     "title": "Failure taxonomy", "minutes": 75,
     "why": "A score says how often it fails. A taxonomy says why, and which single fix removes the most failures.",
     "lesson": r"""
@@ -389,7 +389,7 @@ Before trusting labels? :: Read 3 examples per category.
 :::
 """,
     "files": [
-        lab("day68", "failure_taxonomy.py", task=[0, 1]),
+        lab("day68", "failure_taxonomy.py", task=0),
     ],
     "tasks": [
         "failure_taxonomy.py: classify in pipeline order, taxonomy, pareto",
@@ -407,7 +407,7 @@ Before trusting labels? :: Read 3 examples per category.
 }
 
 DAY69 = {
-    "id": "w10d6", "folder": "day69", "date": "2026-12-12", "weekday": "Sat",
+    "id": "w10d6", "folder": "day69",
     "title": "The final evaluation", "minutes": 180,
     "why": "This is the number you'll put on your CV and in front of Anis. It has to be honest: test set, intervals, targets.",
     "lesson": r"""
@@ -466,7 +466,7 @@ No config qualifies? :: Say so, with the gaps.
 :::
 """,
     "files": [
-        lab("day69", "eval_report.py", task=[0, 1]),
+        lab("day69", "eval_report.py", task=0),
     ],
     "tasks": [
         "eval_report.py: aggregate, missed_targets, choose",
@@ -484,7 +484,7 @@ No config qualifies? :: Say so, with the gaps.
 }
 
 DAY70 = {
-    "id": "w10d7", "folder": "day70", "retest_task": 1, "date": "2026-12-13", "weekday": "Sun",
+    "id": "w10d7", "folder": "day70", "retest_task": 1,
     "title": "Results report", "minutes": 150,
     "why": "This page is the core of your demo, your README and your interview story. Phase 2's gate is this table.",
     "lesson": r"""
@@ -557,6 +557,8 @@ Why limitations? :: Credibility; they answer objections before they're asked.
     "quiz": [
         {"q": "Best Limitations bullet?", "options": ["'More work needed'", "'42 test questions: about ±10 points'", "'The model is good'", "'Results are promising'"], "answer": 1,
          "explain": "Specific, about the measurement."},
+        {"q": "The intervals of your two configurations overlap. What can you honestly recommend?", "options": ["The one with the higher score, it is better", "Nothing at all", "The one that wins on cost and latency, saying accuracy is not clearly different", "Drop the intervals"], "answer": 2,
+         "explain": "Decide on what is clearly different, and say what isn't."},
     ],
     "retest": [
         {"q": "The experiment grid runs on...", "options": ["Test", "Dev", "Production", "Both always"], "answer": 1,
@@ -582,9 +584,8 @@ Why limitations? :: Credibility; they answer objections before they're asked.
     ],
 }
 
-WEEK10 = {
-    "n": 10, "phase": "Phase 2", "title": "Evaluate", "dates": "Dec 7-13",
+WEEK = {
+    "n": 10, "phase": "Phase 2", "title": "Evaluate",
     "goal": "Two configurations compared on accuracy, latency, cost.",
-    "gate": "Results table",
     "days": [DAY64, DAY65, DAY66, DAY67, DAY68, DAY69, DAY70],
 }

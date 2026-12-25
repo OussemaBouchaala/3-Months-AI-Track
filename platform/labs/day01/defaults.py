@@ -1,6 +1,6 @@
 # Part A: reproduce and fix the mutable default bug.
 # Fill in the four function bodies (replace each `...`).
-# Write your prediction in the yellow box, press Run, then press Check.
+# Write your prediction in "What will it print?", press Run, then press Check.
 
 
 def add_buggy(x, items=[]):

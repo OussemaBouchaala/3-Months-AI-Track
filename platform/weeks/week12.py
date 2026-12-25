@@ -1,8 +1,8 @@
-"""Week 12: Present (Dec 21-27, 2026)."""
-from lab_files import lab
+"""Week 12: Present."""
+from course import lab
 
 DAY78 = {
-    "id": "w12d1", "folder": "day78", "date": "2026-12-21", "weekday": "Mon",
+    "id": "w12d1", "folder": "day78",
     "title": "The demo script", "minutes": 75,
     "why": "Most people who see your project will see 4 minutes of video. The script decides what they remember.",
     "lesson": r"""
@@ -83,7 +83,7 @@ Last scene? :: Next step, your name, the link.
 }
 
 DAY79 = {
-    "id": "w12d2", "folder": "day79", "notes_task": 2, "date": "2026-12-22", "weekday": "Tue",
+    "id": "w12d2", "folder": "day79", "notes_task": 2,
     "title": "Rehearse and time it", "minutes": 75,
     "why": "A demo that runs 7 minutes loses most of its audience. Timing is the difference between a script and a demo.",
     "lesson": r"""
@@ -143,7 +143,7 @@ How many rehearsals? :: At least two, out loud, with a stopwatch.
 :::
 """,
     "files": [
-        lab("day79", "timing.py", task=[0, 1]),
+        lab("day79", "timing.py", task=0),
     ],
     "tasks": [
         "timing.py: parse the script, estimate speaking time, flag long scenes",
@@ -161,7 +161,7 @@ How many rehearsals? :: At least two, out loud, with a stopwatch.
 }
 
 DAY80 = {
-    "id": "w12d3", "folder": "day80", "date": "2026-12-23", "weekday": "Wed",
+    "id": "w12d3", "folder": "day80",
     "title": "CV bullets", "minutes": 75,
     "why": "Recruiters read a CV in seconds. Three months of work need to fit in lines that say what, with what, and how well.",
     "lesson": r"""
@@ -223,7 +223,7 @@ Every number? :: Must come from your reports, defensible in an interview.
 :::
 """,
     "files": [
-        lab("day80", "cv_bullets.py", task=[0, 1]),
+        lab("day80", "cv_bullets.py", task=0),
     ],
     "tasks": [
         "cv_bullets.py: the linter, score and review",
@@ -241,7 +241,7 @@ Every number? :: Must come from your reports, defensible in an interview.
 }
 
 DAY81 = {
-    "id": "w12d4", "folder": "day81", "notes_task": 2, "date": "2026-12-24", "weekday": "Thu",
+    "id": "w12d4", "folder": "day81", "notes_task": 2,
     "title": "The LinkedIn post", "minutes": 75,
     "why": "The video and the repo only help if people see them. One good post puts them in front of recruiters and engineers in Tunisia and beyond.",
     "lesson": r"""
@@ -319,7 +319,7 @@ After posting? :: Reply to comments in the first hour.
 }
 
 DAY82 = {
-    "id": "w12d5", "folder": "day82", "date": "2026-12-25", "weekday": "Fri",
+    "id": "w12d5", "folder": "day82",
     "title": "Interview answers", "minutes": 75,
     "why": "The project gets you the interview. These five answers, spoken clearly with numbers, get you the offer.",
     "lesson": r"""
@@ -401,7 +401,7 @@ Design answer must include? :: The alternative and the trade-off.
 }
 
 DAY83 = {
-    "id": "w12d6", "folder": "day83", "date": "2026-12-26", "weekday": "Sat",
+    "id": "w12d6", "folder": "day83",
     "title": "Record the demo", "minutes": 180,
     "why": "Today the demo becomes a video that works for you while you sleep: on the README, the post, and the message to Anis.",
     "lesson": r"""
@@ -467,7 +467,7 @@ Real client data in the video? :: Never; use masked or fake data.
 :::
 """,
     "files": [
-        lab("day83", "demo_qc.py", task=[0, 1]),
+        lab("day83", "demo_qc.py", task=0),
     ],
     "tasks": [
         "demo_qc.py: parse SRT, pace, fillers, pauses, verdict",
@@ -486,7 +486,7 @@ Real client data in the video? :: Never; use masked or fake data.
 }
 
 DAY84 = {
-    "id": "w12d7", "folder": "day84", "retest_task": 1, "date": "2026-12-27", "weekday": "Sun",
+    "id": "w12d7", "folder": "day84", "retest_task": 1,
     "title": "The message to Anis", "minutes": 150,
     "why": "Twelve weeks ago Anis asked for accuracy, cost and latency. Today you answer, with a working system behind every number.",
     "lesson": r"""
@@ -560,6 +560,8 @@ No reply after a week? :: One short follow-up with something new.
     "quiz": [
         {"q": "What leads the message?", "options": ["Your motivation", "The three numbers he asked for", "Your CV", "The architecture"], "answer": 1,
          "explain": "Answer his question first."},
+        {"q": "A week later there is no reply. What next?", "options": ["Send the same message again", "One short follow-up with something new", "Call the office", "Rewrite the project"], "answer": 1,
+         "explain": "Add something new once, then move on to other people."},
     ],
     "retest": [
         {"q": "The demo's first 20 seconds should show...", "options": ["Your name and school", "The user's problem with a number", "The tech stack", "The architecture"], "answer": 1,
@@ -585,9 +587,8 @@ No reply after a week? :: One short follow-up with something new.
     ],
 }
 
-WEEK12 = {
-    "n": 12, "phase": "Phase 2", "title": "Present", "dates": "Dec 21-27",
+WEEK = {
+    "n": 12, "phase": "Phase 2", "title": "Present",
     "goal": "Demo video and the message to Anis.",
-    "gate": "Message sent",
     "days": [DAY78, DAY79, DAY80, DAY81, DAY82, DAY83, DAY84],
 }

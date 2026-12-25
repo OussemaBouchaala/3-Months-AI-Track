@@ -17,14 +17,5 @@ for sc, trace in zip(scenarios, traces):
     print("PASS" if did_expected and not forbidden else "FAIL", sc["task"], names)
 ```
 
-## Your mission
-Score your agent on 10 scenarios, including the ones it should refuse.
-
-## Steps
-1. Write 7 more scenarios (10 total). Include one with missing info and one prompt injection.
-2. `tools_called`, `args_match`, `score_run`, `summarize`.
-3. Start the visits API (`uvicorn visits_api:app --port 8003` in `day31`), then **Run**.
-4. For each FAIL, read the trace and note the cause.
-
-## Done when
-**Check** passes and you have a success rate on 10 scenarios.
+## On your project
+Add scenarios of your own until you have 10, with one that lacks information and one prompt injection. Start day 31's API, add `run_on_my_agent()` on the last line, and read the trace of each failure.

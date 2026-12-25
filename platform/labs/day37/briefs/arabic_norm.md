@@ -19,15 +19,5 @@ print([name for name in saved if norm(name) == norm(typed)])
 
 Arabic diacritics are also "Mn" marks, which is why stripping them works the same way.
 
-## Your mission
-Write the normalizer you'll apply to both documents and questions.
-
-## Steps
-1. `strip_diacritics`: `DIACRITICS.sub("", ...)` and remove `TATWEEL`.
-2. `normalize_alef` and `normalize_letters` (one `str.translate` or a few `replace`).
-3. `arabic_digits_to_ascii` with `str.maketrans`.
-4. `normalize_arabic`: chain them, then `" ".join(text.split())`.
-5. **Run**: the first two samples must become identical.
-
-## Done when
-**Check** passes on vowelled, hamza, taa marbuta, tatweel and digit cases.
+## On your project
+Paste ten real Arabic messages or titles into `samples` and look for a letter that still differs.
