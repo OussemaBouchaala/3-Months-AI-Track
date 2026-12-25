@@ -33,14 +33,5 @@ print(client.post("/appointments", json={"patient": "Amel", "when": next_monday.
 print(client.post("/appointments", json={"patient": "Amel", "when": "2020-01-05T10:00"}).json())
 ```
 
-## Your mission
-Build `POST /visits` and `GET /visits` with the handbook's rules enforced in code.
-
-## Steps
-1. `check_rules`: four rules, one message each (exact text from the docstring).
-2. `book_visit`: rules → 422 with the problems; same listing and time → 409; else store with an id.
-3. `list_visits`: filter by phone when given.
-4. In a terminal: `uvicorn visits_api:app --port 8003 --reload`, then open http://127.0.0.1:8003/docs and try it.
-
-## Done when
-**Check** passes: valid bookings get 201, each broken rule gets 422 with its reason, double booking gets 409.
+## On your project
+Start the API in a terminal, from `work/day31`: `uvicorn visits_api:app --port 8003`. Open http://127.0.0.1:8003/docs and break each rule once. Days 32, 34 and 57 talk to this API.

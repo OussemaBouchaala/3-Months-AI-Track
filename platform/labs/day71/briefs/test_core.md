@@ -23,14 +23,5 @@ print("strong catches the bug:", not strong_test(buggy_vat))
 
 Both tests pass on the real function. Only the strong one fails on the bug. Coverage counts lines; mutation testing counts bugs caught.
 
-## Your mission
-Write the tests your CI will run on every push next week.
-
-## Steps
-1. Open `core.py` once (so it's saved next to this file) and read it.
-2. Write 9+ small tests, one behavior each, with plain `assert`.
-3. **Check**: it plants 8 bugs; every one must make at least one test fail. If a bug survives, the check names it: add the missing test.
-4. `pip install pytest`, then in a terminal: `python -m pytest test_core.py -q`.
-
-## Done when
-**Check** passes: all your tests pass on the real code and none survives a planted bug.
+## On your project
+Run them the way your CI will. In a terminal, from `work/day71`: `python -m pytest test_core.py -q`. Then break a line of `core.py` and run them again.

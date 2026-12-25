@@ -1,8 +1,8 @@
-"""Week 5: Tool calling and agents (Nov 2-8, 2026)."""
+"""Week 5: Tool calling and agents."""
 from course import lab
 
 DAY29 = {
-    "id": "w5d1", "folder": "day29", "date": "2026-11-02", "weekday": "Mon",
+    "id": "w5d1", "folder": "day29",
     "title": "Function calling", "minutes": 75,
     "why": "RAG answers questions. Tools let the model do things: compute, look up, book. That's the step from chatbot to agent.",
     "lesson": r"""
@@ -77,10 +77,10 @@ Why a JSON protocol this week? :: Works with any model, including small local on
     "tasks": [
         "tools.py: tool registry with a decorator, schemas from Pydantic",
         "Safe dispatch and action parsing",
-        "Read [Anthropic tool use](https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview) and [OpenAI function calling](https://platform.openai.com/docs/guides/function-calling)",
+        "Read [Anthropic tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) and [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)",
     ],
     "done_when": "Four model replies (valid, bad args, unknown tool, answer) handled without a crash.",
-    "resources": [{"label": "Anthropic: tool use", "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview"}],
+    "resources": [{"label": "Anthropic: tool use", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"}],
     "quiz": [
         {"q": "In function calling, the model...", "options": ["Executes the function", "Writes a request; your code validates and executes it", "Downloads the function", "Compiles the schema"], "answer": 1,
          "explain": "The model only proposes; your code disposes."},
@@ -90,7 +90,7 @@ Why a JSON protocol this week? :: Works with any model, including small local on
 }
 
 DAY30 = {
-    "id": "w5d2", "folder": "day30", "notes_task": 2, "date": "2026-11-03", "weekday": "Tue",
+    "id": "w5d2", "folder": "day30", "notes_task": 2,
     "title": "The agent loop", "minutes": 75,
     "why": "One tool call answers one question. A loop lets the model chain calls until the job is done.",
     "lesson": r"""
@@ -156,11 +156,11 @@ What to record? :: Every step: type, tool, args, observation.
 :::
 """,
     "files": [
-        lab("day30", "agent.py", task=[0, 1]),
+        lab("day30", "agent.py", task=0),
     ],
     "tasks": [
         "agent.py: system prompt with tools, the loop, the trace",
-        "Run the up-front cost question with your ⚙ AI model",
+        "Run the up-front cost question with your AI model (⚙)",
         "Notes: did the model need a correction? How many steps?",
         "Read [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)",
     ],
@@ -175,7 +175,7 @@ What to record? :: Every step: type, tool, args, observation.
 }
 
 DAY31 = {
-    "id": "w5d3", "folder": "day31", "date": "2026-11-04", "weekday": "Wed",
+    "id": "w5d3", "folder": "day31",
     "title": "An API to act on", "minutes": 75,
     "why": "A real action needs a real endpoint with rules. Rules in code can't be talked around; rules in a prompt can.",
     "lesson": r"""
@@ -266,7 +266,7 @@ Where do business rules belong? :: Behind the API, in code.
 }
 
 DAY32 = {
-    "id": "w5d4", "folder": "day32", "notes_task": 2, "date": "2026-11-05", "weekday": "Thu",
+    "id": "w5d4", "folder": "day32", "notes_task": 2,
     "title": "Guardrails for actions", "minutes": 75,
     "why": "Reading is harmless; booking, paying and sending are not. Actions need confirmation, retries without doubles, and distrust of documents.",
     "lesson": r"""
@@ -350,7 +350,7 @@ Best defence against prompt injection? :: Limit what the model can do alone: con
 }
 
 DAY33 = {
-    "id": "w5d5", "folder": "day33", "date": "2026-11-06", "weekday": "Fri",
+    "id": "w5d5", "folder": "day33",
     "title": "MCP basics", "minutes": 75,
     "why": "MCP is the standard plug between tools and AI apps. Write a server once, use it from Claude, Cursor, or your own agent.",
     "lesson": r"""
@@ -421,7 +421,7 @@ print() in a stdio server? :: Breaks the protocol: log to stderr.
 :::
 """,
     "files": [
-        lab("day33", "mcp_server.py", task=[0, 1]),
+        lab("day33", "mcp_server.py", task=0),
     ],
     "tasks": [
         "mcp_server.py: search_handbook and deposit tools, a sections resource",
@@ -441,7 +441,7 @@ print() in a stdio server? :: Breaks the protocol: log to stderr.
 }
 
 DAY34 = {
-    "id": "w5d6", "folder": "day34", "notes_task": 2, "date": "2026-11-07", "weekday": "Sat",
+    "id": "w5d6", "folder": "day34", "notes_task": 2,
     "title": "Evaluate the agent", "minutes": 180,
     "why": "'It booked a visit in my demo' isn't a result. A success rate on scenarios, including ones it must refuse, is.",
     "lesson": r"""
@@ -505,7 +505,7 @@ Agent eval temperature? :: 0, or several runs per scenario.
 :::
 """,
     "files": [
-        lab("day34", "agent_eval.py", task=[0, 1]),
+        lab("day34", "agent_eval.py", task=0),
     ],
     "tasks": [
         "agent_eval.py: 10 scenarios, trace-based scoring",
@@ -524,7 +524,7 @@ Agent eval temperature? :: 0, or several runs per scenario.
 }
 
 DAY35 = {
-    "id": "w5d7", "folder": "day35", "retest_task": 1, "date": "2026-11-08", "weekday": "Sun",
+    "id": "w5d7", "folder": "day35", "retest_task": 1,
     "title": "Agent report and retro", "minutes": 150,
     "why": "Writing it down forces you to know your numbers. It's also exactly what you'll say in an interview.",
     "lesson": r"""
@@ -589,6 +589,8 @@ Several runs? :: Report the average and the range.
     "quiz": [
         {"q": "Best opening for a results section?", "options": ["'The agent works well'", "'7/10 scenarios succeed (70%)'", "'We used the best model'", "'Results were promising'"], "answer": 1,
          "explain": "Numbers first."},
+        {"q": "Three runs of your scenarios give 6, 7 and 8 out of 10. What do you report?", "options": ["8/10", "7/10 on average, between 6 and 8", "The first run", "It works most of the time"], "answer": 1,
+         "explain": "The average and the range. Reporting only the best run is the usual mistake."},
     ],
     "retest": [
         {"q": "In function calling, who executes the function?", "options": ["The model", "Your code, after validating the request", "The API provider", "The user"], "answer": 1,
@@ -615,8 +617,7 @@ Several runs? :: Report the average and the range.
 }
 
 WEEK = {
-    "n": 5, "phase": "Phase 1", "title": "Tool calling and agents", "dates": "Nov 2-8",
+    "n": 5, "phase": "Phase 1", "title": "Tool calling and agents",
     "goal": "An agent that performs one real action.",
-    "gate": "Working agent",
     "days": [DAY29, DAY30, DAY31, DAY32, DAY33, DAY34, DAY35],
 }

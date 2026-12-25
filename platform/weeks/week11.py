@@ -1,8 +1,8 @@
-"""Week 11: Ship (Dec 14-20, 2026)."""
+"""Week 11: Ship."""
 from course import lab
 
 DAY71 = {
-    "id": "w11d1", "folder": "day71", "date": "2026-12-14", "weekday": "Mon",
+    "id": "w11d1", "folder": "day71",
     "title": "Tests that catch bugs", "minutes": 75,
     "why": "This week the project leaves your laptop. Tests are what let you (or anyone) change it later without breaking the agency's tool.",
     "lesson": r"""
@@ -91,7 +91,7 @@ Coverage vs mutation score? :: Lines run vs bugs caught.
 }
 
 DAY72 = {
-    "id": "w11d2", "folder": "day72", "notes_task": 2, "date": "2026-12-15", "weekday": "Tue",
+    "id": "w11d2", "folder": "day72", "notes_task": 2,
     "title": "Settings and secrets", "minutes": 75,
     "why": "The agency's PC isn't your laptop. Every hard-coded URL, port and key is a failed deployment, or a leaked secret.",
     "lesson": r"""
@@ -177,7 +177,7 @@ Logging settings? :: Redact secrets first.
 }
 
 DAY73 = {
-    "id": "w11d3", "folder": "day73", "date": "2026-12-16", "weekday": "Wed",
+    "id": "w11d3", "folder": "day73",
     "title": "Logs and metrics", "minutes": 75,
     "why": "Once it runs at the agency, you can't watch it. Logs and metrics are how you find out what happened when you weren't there.",
     "lesson": r"""
@@ -260,7 +260,7 @@ PII in logs? :: Redact before writing.
 }
 
 DAY74 = {
-    "id": "w11d4", "folder": "day74", "notes_task": 2, "date": "2026-12-17", "weekday": "Thu",
+    "id": "w11d4", "folder": "day74", "notes_task": 2,
     "title": "One-command deployment", "minutes": 75,
     "why": "\"docker compose up\" is the difference between \"come to my laptop\" and \"it runs at the agency\".",
     "lesson": r"""
@@ -345,7 +345,7 @@ down -v? :: Deletes the volumes: index and models gone.
 }
 
 DAY75 = {
-    "id": "w11d5", "folder": "day75", "date": "2026-12-18", "weekday": "Fri",
+    "id": "w11d5", "folder": "day75",
     "title": "Continuous integration", "minutes": 75,
     "why": "CI runs your tests on every push, on a clean machine. It catches the \"works on my laptop\" bugs before anyone else sees them.",
     "lesson": r"""
@@ -428,7 +428,7 @@ Secrets in CI? :: Repository secrets, never in the YAML.
 }
 
 DAY76 = {
-    "id": "w11d6", "folder": "day76", "date": "2026-12-19", "weekday": "Sat",
+    "id": "w11d6", "folder": "day76",
     "title": "The README", "minutes": 180,
     "why": "Recruiters spend 30 seconds on a repository. Anis will forward the link. The README decides whether anyone looks further.",
     "lesson": r"""
@@ -510,7 +510,7 @@ Results? :: With intervals and test set size.
 }
 
 DAY77 = {
-    "id": "w11d7", "folder": "day77", "retest_task": 1, "date": "2026-12-20", "weekday": "Sun",
+    "id": "w11d7", "folder": "day77", "retest_task": 1,
     "title": "Release check", "minutes": 150,
     "why": "Next week you send this link to people. One leaked key or a missing file undoes six weeks of good work.",
     "lesson": r"""
@@ -584,6 +584,8 @@ Large files? :: Not in git; document the download.
     "quiz": [
         {"q": "A key was pushed. Most important step?", "options": ["Delete the file", "Revoke the key", "Rename the repo", "Squash commits"], "answer": 1,
          "explain": "History and scrapers keep copies."},
+        {"q": "The scanner finds a real key in your local .env. The file is in .gitignore and not tracked. Is the release blocked?", "options": ["Yes, always", "No, that is where the key belongs", "Only if the repository is private", "Yes, until you delete .env"], "answer": 1,
+         "explain": "A real key belongs in the ignored .env and nowhere else."},
     ],
     "retest": [
         {"q": "A mutant survives your tests. You should...", "options": ["Delete the mutant", "Add a test where it and the real code disagree", "Raise coverage", "Ignore it"], "answer": 1,
@@ -610,8 +612,7 @@ Large files? :: Not in git; document the download.
 }
 
 WEEK = {
-    "n": 11, "phase": "Phase 2", "title": "Ship", "dates": "Dec 14-20",
+    "n": 11, "phase": "Phase 2", "title": "Ship",
     "goal": "Deployable, documented, tested.",
-    "gate": "One-command run",
     "days": [DAY71, DAY72, DAY73, DAY74, DAY75, DAY76, DAY77],
 }

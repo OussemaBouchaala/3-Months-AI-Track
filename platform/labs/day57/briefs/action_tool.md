@@ -22,14 +22,5 @@ print(text); print(confirm(aid)); print(confirm(aid))
 
 The double-click doesn't send twice, and nothing is sent until a human reads the sentence and says yes.
 
-## Your mission
-Write the action layer for your project's tool (book_visit here; adapt the args model to yours).
-
-## Steps
-1. `action_id` and `preview`.
-2. `ActionDesk.propose`: unknown tool, Pydantic errors, pending with time.
-3. `confirm`: already done, unknown, expired, failed (stays pending), done. And `cancel`.
-4. Start the day31 visits API on port 8001, then **Run**: confirm twice, see one booking.
-
-## Done when
-**Check** passes and the real API shows one visit after two confirmations.
+## On your project
+Start day 31's API on port 8003, then in a terminal, from `work/day57`: `python action_tool.py --real`. Confirm twice and look at the API: there's one visit.

@@ -17,16 +17,5 @@ for r in rows:
 print(len(docs), "docs;", questions[1])
 ```
 
-## Your mission
-Download ARCD, turn it into a document collection plus a ready-made test set.
-
-## Steps
-1. `rows_url`: build the query string (or use `urllib.parse.urlencode`).
-2. `fetch_rows`: loop over offsets 0, 100, 200... until `total`, collect `r["row"]`.
-3. `to_corpus`: a dict from context to doc id; one question per row.
-4. `save_jsonl` / `load_jsonl`.
-5. **Run** (needs internet). Look at a few paragraphs: this is Modern Standard Arabic from Wikipedia.
-6. Update `CORPUS_NAME` and `CORPUS_PATH` in `../day14/embeddings_intro.py` (they were placeholders).
-
-## Done when
-**Check** passes and `arcd_docs.jsonl` + `arcd_questions.jsonl` are on disk.
+## On your project
+Open `arcd_docs.jsonl` and read a few paragraphs: this is Modern Standard Arabic, from Wikipedia. Days 40 and 41 use both files.

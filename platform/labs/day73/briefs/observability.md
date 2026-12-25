@@ -16,14 +16,5 @@ print("errors:", [r["request_id"] for r in rows if r["status"] != "ok"])
 
 "Find the slow requests" becomes one line of code instead of reading log text by eye.
 
-## Your mission
-Make every request of your service findable and measurable.
-
-## Steps
-1. `redact`, then `JsonFormatter.format` (redact the message and the question).
-2. `timed`: a context manager that records milliseconds even on errors.
-3. `Metrics.snapshot` and `log_request`.
-4. In your service: time each stage, log once per request with the request id, expose `GET /metrics`.
-
-## Done when
-**Check** passes and `requests.log` has one JSON line per question, with no phone number in it.
+## On your project
+In your service, time each stage, log one line per request with its id, and add `GET /metrics`. Then look for a phone number in `requests.log`.

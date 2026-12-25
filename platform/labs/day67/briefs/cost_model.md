@@ -13,14 +13,5 @@ print("buying wins above", math.ceil(buy_monthly / rent_per_day), "days of use p
 
 Below 16 days a month, renting is cheaper. The same shape decides API vs local GPU: a fixed monthly cost against a price per use.
 
-## Your mission
-Turn your token counts and the agency's volume into a monthly bill for each option.
-
-## Steps
-1. Update `PRICES` from the providers' pricing pages (date them in a comment).
-2. `query_cost` with cached input, `local_monthly`, `gpus_needed`.
-3. `break_even` and `cost_table`.
-4. **Run** with your real average tokens per query (from your logs) and the volume from the interview.
-
-## Done when
-**Check** passes and you can say which option is cheaper at the agency's volume, and from which volume that flips.
+## On your project
+Update `PRICES` from the providers' pages and write the date next to them. Use the average tokens from your logs and the volume from your interview.

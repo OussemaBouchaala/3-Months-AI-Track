@@ -31,15 +31,5 @@ for request in ['{"tool": "set_light", "args": {"room": "kitchen", "on": true}}'
 print(json.dumps(LightArgs.model_json_schema()))
 ```
 
-## Your mission
-Build the tool registry, schemas, a safe dispatcher, and the action parser.
-
-## Steps
-1. `tool`: a decorator factory (a function returning a decorator) that fills `TOOLS`.
-2. `tool_schema`: name, description, `input_schema`.
-3. `dispatch`: unknown → validate → call, each failure becomes `{"ok": False, "error": ...}`.
-4. `parse_action`: regex the `{...}`, `json.loads`, check the keys.
-5. `deposit`: 2 months + 0.5 with a pet (from the handbook).
-
-## Done when
-**Check** passes; Run shows 4 replies handled without a crash.
+## On your project
+Write one more tool with `@tool(...)`, for example `monthly_total(rent, charges)`, and look at the schema the model gets for it.

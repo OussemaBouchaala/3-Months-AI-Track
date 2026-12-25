@@ -14,14 +14,5 @@ for b in (before, after):
 
 The second one answers what you did, with what, and what changed, in one line.
 
-## Your mission
-Write the 4-6 CV bullets for this program, and make them pass your own linter.
-
-## Steps
-1. `lint` with every rule, `score`, `review`.
-2. Write `BULLETS` from your real numbers (results.md, usability.md, cost model).
-3. **Run** and fix until each scores 100.
-4. Paste them into your CV under a "Projects" entry with the repository link.
-
-## Done when
-**Check** passes and the bullets are in your CV.
+## On your project
+Write `BULLETS` from your own numbers until each one scores 100, then paste them in your CV with the link to the repository.

@@ -1,6 +1,28 @@
 # Cleanup that always runs
 **Topic:** `with` guarantees cleanup, even when the block raises.
 
+## Real example
+A light that must be switched off, whatever happens in the room:
+
+```python
+class Light:
+    def __enter__(self):
+        print("on")
+        return self
+
+    def __exit__(self, error_type, error, traceback):
+        print("off")
+        return False        # don't hide the error
+
+try:
+    with Light():
+        raise ValueError("fuse blown")
+except ValueError as error:
+    print("handled:", error)
+```
+
+Notice: "off" is printed before the error reaches `except`.
+
 ## Your mission
 Write the same timer twice, as a class and as a generator, and prove cleanup survives errors.
 

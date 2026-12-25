@@ -16,14 +16,5 @@ print("placeholder:", c.execute("SELECT count(*) FROM users WHERE name = ?", (ev
 
 The f-string version returns every row; the placeholder version treats the input as plain text.
 
-## Your mission
-Store a rating per answer, and turn thumbs-down into a file you'll analyze in Week 10.
-
-## Steps
-1. `init_db`, `record` (validation, INSERT OR REPLACE, placeholders).
-2. `stats` (with `since`) and `by_day`.
-3. `export_negatives` with a `lookup` into your request logs.
-4. Add `POST /feedback` to the chat service and 👍/👎 buttons under each answer in `index.html`.
-
-## Done when
-**Check** passes and a click on 👎 in the browser shows up in `negatives.jsonl`.
+## On your project
+Add `POST /feedback` to the chat service of day 58, and two buttons, 👍 and 👎, under each answer of the page.

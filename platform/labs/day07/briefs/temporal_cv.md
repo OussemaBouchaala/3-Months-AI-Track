@@ -1,6 +1,21 @@
 # Why random splits lie on time series
 **Topic:** neighbouring time steps are near-duplicates; forward splits are the honest test.
 
+## Real example
+Guess a day's temperature by copying the closest day you know. First with a shuffled split, then with the last days held out:
+
+```python
+temperature = [20 + day * 0.5 for day in range(20)]      # spring: it gets warmer
+
+def error(known, asked):
+    return sum(abs(temperature[day] - temperature[min(known, key=lambda k: abs(k - day))]) for day in asked) / len(asked)
+
+print("shuffled:", error(known=[d for d in range(20) if d % 4], asked=range(0, 20, 4)))
+print("forward: ", error(known=range(15), asked=range(15, 20)))
+```
+
+Notice: with the shuffled split, yesterday's temperature is always in the training set. In real life, tomorrow has no such neighbour.
+
 ## Your mission
 Score the same forest with shuffled K-fold and with `TimeSeriesSplit`, and explain the gap.
 

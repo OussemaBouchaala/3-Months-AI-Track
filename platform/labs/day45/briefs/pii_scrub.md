@@ -20,15 +20,5 @@ print(mapping)
 
 `re.sub` accepts a function: perfect for numbered placeholders that stay consistent.
 
-## Your mission
-Write the scrubber you'll run on every real document before indexing it or sending it to an API.
-
-## Steps
-1. Write `PHONE` and `CIN` regexes. `(?<!\d)` and `(?!\d)` stop a match inside a longer number.
-2. `find_pii`: patterns in order, drop overlapping matches.
-3. `scrub` with a shared `mapping`, then `scrub_names` for known names.
-4. `restore` for display on the agent's side only.
-5. **Run** on 5 real messages from your interview; note what slips through.
-
-## Done when
-**Check** passes and the real messages come out without a phone, CIN or email.
+## On your project
+Run it on five real messages from your interview, and add a pattern for whatever slips through.

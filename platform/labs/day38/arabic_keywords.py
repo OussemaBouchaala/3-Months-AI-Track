@@ -25,9 +25,11 @@ except ImportError:                            # day 37 not opened yet: a minima
         return " ".join(text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")).split())
 
 # Longest first, so "وال" is tried before "و".
-PREFIXES = ["وبال", "وال", "بال", "كال", "فال", "لل", "ال", "و", "ف", "ب", "ل", "ك"]
+PREFIXES = ["وبال", "وال", "بال", "كال", "فال", "لل", "ال", "و", "ف", "ب", "ل"]
 SUFFIXES = ["هما", "كما", "ات", "ون", "ين", "ان", "ها", "هم", "كم", "نا"]
 MIN_STEM = 3
+# These letters also start ordinary words (بلد, لبنان), so they only come off long ones.
+RISKY = {"ف": 5, "ب": 5, "ل": 5}
 
 
 def light_stem(word):
@@ -37,6 +39,8 @@ def light_stem(word):
       over "و", or we'd keep "المدرسه".
     - `MIN_STEM = 3` protects short words: بيت ("house") starts with ب but is
       not ب + يت. Most Arabic roots have 3 letters, so a stem can't be shorter.
+    - `RISKY` letters need 5 letters after them: ب comes off بصفاقس ("in Sfax") but
+      stays on بلد ("country"). ك isn't in the list at all: it starts كتاب and كبير.
     - Words without Arabic letters (`[ء-ي]` is the Arabic letter range) are left alone.
 
     Example:
@@ -46,11 +50,13 @@ def light_stem(word):
         ('معلم', 'طالب')
         >>> light_stem("بيت"), light_stem("sousse")
         ('بيت', 'sousse')
+        >>> light_stem("بصفاقس"), light_stem("كبيره")
+        ('صفاقس', 'كبيره')
     """
     if not re.search("[ء-ي]", word):
         return word
     for p in PREFIXES:
-        if word.startswith(p) and len(word) - len(p) >= MIN_STEM:
+        if word.startswith(p) and len(word) - len(p) >= RISKY.get(p, MIN_STEM):
             word = word[len(p):]
             break
     for s in SUFFIXES:

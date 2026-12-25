@@ -15,14 +15,5 @@ print("mean =", sum(times) / len(times))
 
 The mean (33 min) looks fine; the p95 (55 min) is what angry customers feel. Latency targets use percentiles.
 
-## Your mission
-Turn your interview into 4 numeric targets, and write the checker you'll run after every evaluation.
-
-## Steps
-1. Edit `TARGETS` from your user's words ("10 seconds", "30 TND a month").
-2. `percentile` (nearest rank), `cost_per_query`.
-3. `summarize` a list of runs, then `check_targets` and `report`.
-4. **Run** on the fake runs. In Week 10 you'll feed it real ones.
-
-## Done when
-**Check** passes and each target in `TARGETS` traces back to something your user said.
+## On your project
+Rewrite `TARGETS` from your user's own words ("10 seconds", "30 TND a month"). Week 10 feeds it real runs.

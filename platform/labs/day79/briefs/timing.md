@@ -13,14 +13,5 @@ print("cut about", len(speech.split()) - 3 * wpm, "words")
 
 Writing feels short; saying it out loud at a calm pace is longer. Count words before you rehearse.
 
-## Your mission
-Make the demo fit 3-5 minutes before you record it.
-
-## Steps
-1. `to_seconds`, `fmt`, `parse_script` (reads your day78 script).
-2. `speaking_seconds`, `too_long` with the app's waits.
-3. `compare` with rehearsal laps.
-4. Rehearse twice with a stopwatch (lap per scene). **Run** and enter the laps. Cut words where you run long.
-
-## Done when
-**Check** passes and your second rehearsal lands within 15 seconds of the plan.
+## On your project
+Rehearse twice with a stopwatch, one lap per scene, and enter the laps. Cut words where you run long.

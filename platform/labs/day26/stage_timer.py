@@ -129,18 +129,18 @@ def stage_report(timers):
 if __name__ == "__main__":
     import random
 
-    # A simulated pipeline: 30 queries with 4 stages each, with realistic random delays.
+    # A simulated pipeline: 30 queries with 4 stages each, ten times faster than real ones.
     timers = []
     for _ in range(30):
         t = StageTimer()
         with t.stage("embed"):
-            time.sleep(random.uniform(0.01, 0.03))
+            time.sleep(random.uniform(0.001, 0.003))
         with t.stage("search"):
-            time.sleep(0.002)
+            time.sleep(0.0002)
         with t.stage("rerank"):
-            time.sleep(random.uniform(0.05, 0.25))
+            time.sleep(random.uniform(0.005, 0.025))
         with t.stage("generate"):
-            time.sleep(random.uniform(0.1, 0.6))
+            time.sleep(random.uniform(0.01, 0.06))
         timers.append(t)
     for stage, (p50, p95) in stage_report(timers).items():
         print(f"{stage:<9} p50 {p50:.3f}s  p95 {p95:.3f}s")

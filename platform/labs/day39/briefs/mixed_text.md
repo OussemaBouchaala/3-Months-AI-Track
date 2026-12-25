@@ -20,15 +20,5 @@ for m in ["Bonjour, ma commande est en retard", "Hello, my order is late", "طل
     print(route(m), "<-", m)
 ```
 
-## Your mission
-Detect scripts, Arabizi and language in Tunisian-style mixed text.
-
-## Steps
-1. `script_of` and `script_ratio` (use `collections.Counter`).
-2. `is_arabizi`: has a letter and one of `2 3 5 7 9`.
-3. `detect_lang`: Arabic or Arabizi majority → `"ar"`, else French vs English word counts.
-4. `split_runs`: group consecutive tokens with the same script (`itertools.groupby` helps), skip digits.
-5. **Run** on the 4 samples. Then try 10 real titles from Tayara and note where it's wrong.
-
-## Done when
-**Check** passes and your notes list what the detector gets wrong on real titles.
+## On your project
+Put ten real titles from Tayara in the list at the bottom, and note where the language is wrong.

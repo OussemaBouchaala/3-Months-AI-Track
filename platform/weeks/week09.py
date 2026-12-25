@@ -1,8 +1,8 @@
-"""Week 9: Build II, tool calling and a usable UI (Nov 30-Dec 6, 2026)."""
+"""Week 9: Build II, tool calling and a usable UI."""
 from course import lab
 
 DAY57 = {
-    "id": "w9d1", "folder": "day57", "date": "2026-11-30", "weekday": "Mon",
+    "id": "w9d1", "folder": "day57",
     "title": "The real action", "minutes": 75,
     "why": "Answering is helpful; acting is valuable. It's also where a mistake costs real money or a real appointment.",
     "lesson": r"""
@@ -82,7 +82,7 @@ Who confirms? :: A human click, never the model.
 }
 
 DAY58 = {
-    "id": "w9d2", "folder": "day58", "notes_task": 2, "date": "2026-12-01", "weekday": "Tue",
+    "id": "w9d2", "folder": "day58", "notes_task": 2,
     "title": "From ask to chat", "minutes": 75,
     "why": "Agents ask follow-ups. A chat that forgets the previous question answers the wrong thing confidently.",
     "lesson": r"""
@@ -164,7 +164,7 @@ Routing rule? :: Action words → desk, otherwise → RAG.
 }
 
 DAY59 = {
-    "id": "w9d3", "folder": "day59", "date": "2026-12-02", "weekday": "Wed",
+    "id": "w9d3", "folder": "day59",
     "title": "Streaming answers", "minutes": 75,
     "why": "Users judge speed by the first word, not the last. Streaming makes a 6-second answer feel immediate.",
     "lesson": r"""
@@ -244,7 +244,7 @@ Metric streaming improves? :: Time to first token.
 }
 
 DAY60 = {
-    "id": "w9d4", "folder": "day60", "notes_task": 2, "date": "2026-12-03", "weekday": "Thu",
+    "id": "w9d4", "folder": "day60", "notes_task": 2,
     "title": "A usable web page", "minutes": 75,
     "why": "The agent won't open /docs. One simple, safe page is the difference between a demo and a tool.",
     "lesson": r"""
@@ -323,7 +323,7 @@ Serve the page? :: A GET / route returning FileResponse.
 }
 
 DAY61 = {
-    "id": "w9d5", "folder": "day61", "date": "2026-12-04", "weekday": "Fri",
+    "id": "w9d5", "folder": "day61",
     "title": "Feedback loop", "minutes": 75,
     "why": "Users tell you which answers are wrong, for free, if you give them a button. Those are your most valuable test cases.",
     "lesson": r"""
@@ -406,7 +406,7 @@ Thumbs-down export? :: Questions for error analysis and the golden set.
 }
 
 DAY62 = {
-    "id": "w9d6", "folder": "day62", "date": "2026-12-05", "weekday": "Sat",
+    "id": "w9d6", "folder": "day62",
     "title": "Usability test", "minutes": 180,
     "why": "You know how the system works, so you can't see where it's confusing. Watching three real users for 20 minutes each will show you.",
     "lesson": r"""
@@ -466,7 +466,7 @@ Median time from? :: Successful attempts only.
 :::
 """,
     "files": [
-        lab("day62", "usability_metrics.py", task=[0, 1]),
+        lab("day62", "usability_metrics.py", task=0),
     ],
     "tasks": [
         "usability_metrics.py: SUS score and grade, task table",
@@ -474,7 +474,7 @@ Median time from? :: Successful attempts only.
         "Fix the worst issue the same day",
     ],
     "done_when": "A task table and a mean SUS score from real users, and one fix shipped.",
-    "resources": [{"label": "SUS (usability.gov)", "url": "https://www.usability.gov/how-to-and-tools/methods/system-usability-scale.html"},
+    "resources": [{"label": "SUS explained (MeasuringU)", "url": "https://measuringu.com/sus/"},
                   {"label": "Why 5 users (Nielsen)", "url": "https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/"}],
     "quiz": [
         {"q": "SUS answers all 3 (neutral). Score?", "options": ["30", "50", "68", "75"], "answer": 1,
@@ -485,7 +485,7 @@ Median time from? :: Successful attempts only.
 }
 
 DAY63 = {
-    "id": "w9d7", "folder": "day63", "retest_task": 1, "date": "2026-12-06", "weekday": "Sun",
+    "id": "w9d7", "folder": "day63", "retest_task": 1,
     "title": "Usability report", "minutes": 150,
     "why": "Phase 2's demo is next week's evaluation plus this: proof that real people can use it.",
     "lesson": r"""
@@ -558,6 +558,8 @@ Report includes? :: Participants, tasks, table, SUS, issues, changes, next.
     "quiz": [
         {"q": "Fix first?", "options": ["[low] 4/4 users", "[high] 2/4 users", "[medium] 1/4 users", "The shortest fix"], "answer": 1,
          "explain": "Severity before frequency."},
+        {"q": "SUS is 72, but 2 of 4 users missed the confirm button. What goes in the report?", "options": ["Only the score", "Only the issue", "The score, and the issue with its severity, count and fix", "Neither, 4 users is too few"], "answer": 2,
+         "explain": "The score says how it feels; the issue list says what to change."},
     ],
     "retest": [
         {"q": "Who confirms an action?", "options": ["The model", "A human click in the UI", "The API", "Nobody"], "answer": 1,
@@ -584,8 +586,7 @@ Report includes? :: Participants, tasks, table, SUS, issues, changes, next.
 }
 
 WEEK = {
-    "n": 9, "phase": "Phase 2", "title": "Build II", "dates": "Nov 30-Dec 6",
+    "n": 9, "phase": "Phase 2", "title": "Build II",
     "goal": "Tool calling and a usable UI.",
-    "gate": "Usable demo",
     "days": [DAY57, DAY58, DAY59, DAY60, DAY61, DAY62, DAY63],
 }

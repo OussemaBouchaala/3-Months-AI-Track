@@ -21,14 +21,5 @@ print(TestClient(create_app(fake)).get("/temp/Sousse").json())
 
 In production you pass the real API client; in tests a dict. Same app code, no network in tests.
 
-## Your mission
-Wrap Week 8 in a FastAPI service you can call from a UI next week.
-
-## Steps
-1. `build_prompt` (Day 18's, with title > section).
-2. The `request_id` middleware.
-3. `/ask`: scrub, retrieve, IDK shortcut, generate (503 on failure), clean markers, sources, latency.
-4. **Run** with the real wiring (Postgres + Ollama) and ask 5 golden-set questions at `/docs`.
-
-## Done when
-**Check** passes and `/ask` answers a real question with a source from your documents.
+## On your project
+In a terminal, from `work/day55`: `python pipeline_service.py --serve`, then ask five questions of your golden set at http://127.0.0.1:8000/docs.

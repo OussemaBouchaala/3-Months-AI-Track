@@ -25,15 +25,5 @@ print(find_book("petit"))
 
 In the real SDK the class is `MCPServer` (version 1 called it `FastMCP`); the starter imports whichever you have. Type hints become the schema, the docstring becomes the description. Write both carefully: they're what the model reads.
 
-## Your mission
-Expose the handbook search and the deposit calculator as an MCP server.
-
-## Steps
-1. `sections`, then `search_handbook` (word-overlap score, drop zero scores, top k).
-2. `deposit` and the `list_sections` resource.
-3. `client_config`: the `mcpServers` block.
-4. `pip install "mcp[cli]"`, then test with the inspector: `mcp dev mcp_server.py` (opens a web UI where you call the tools).
-5. Optional: `python mcp_server.py --config`, paste into Claude Desktop's config, restart it, and ask it about deposits.
-
-## Done when
-**Check** passes and the MCP inspector lists your 2 tools and 1 resource.
+## On your project
+In a terminal, from `work/day33`: `mcp dev mcp_server.py` opens the MCP inspector, a page where you can call your tools. To use them in Claude Desktop, run `python mcp_server.py --config` and paste the result into its configuration.

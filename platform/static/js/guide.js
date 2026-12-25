@@ -88,17 +88,17 @@ document.addEventListener("checked", () => {
 });
 
 function practice() {
-  const lab = S.day.files[S.file], [topic, ...rest] = lab.brief.split("\n");
+  const lab = S.day.files[S.file], guided = lab.study && lab.name.endsWith(".py"), [topic, ...rest] = lab.brief.split("\n");
   const parts = sections(rest.join("\n")), example = parts.find(part => part.title === "Real example"), others = parts.filter(part => part !== example);
   const warmUp = example && md(example.body), text = others.map(part => (part.title ? `<h3>${inline(part.title)}</h3>` : "") + md(part.body)).join("");
   show(`<nav id="fileNav"></nav><h2>${inline(lab.title)}</h2><p class="lead">${inline(topic.replace("**Topic:** ", ""))}</p>
     ${!example ? "" : lab.study ? `<details class="note"><summary>Warm-up: the same idea on a smaller problem</summary>${warmUp}</details>`
       : `<h3>A real example first</h3>${warmUp}`}
-    ${text}<div id="walkthrough"></div><div id="passed"></div>
+    ${guided ? "" : text}<div id="walkthrough"></div>${guided ? text : ""}<div id="passed"></div>
     ${lab.has_check && !lab.study ? `<button class="link quiet" data-tutor="Give me a hint for the next step of this exercise, without the solution.">Stuck? Ask for a hint</button>` : ""}
     <div id="next"></div>`);
   status();
-  if (lab.study && lab.name.endsWith(".py")) walkthrough(S.day, lab);
+  if (guided) walkthrough(S.day, lab);
 }
 
 /** Study files: read each function, guess what its example prints, run it, then run the whole file. */
@@ -113,7 +113,7 @@ async function walkthrough(day, lab) {
   const { intro, steps: parts, main, error } = await json("/api/walkthrough", { day: file.day, name: file.name, content: content() });
   if (day !== S.day || lab !== day.files[S.file] || S.step !== "practice") return;
   const source = example => `<span class="prompt">&gt;&gt;&gt;</span> ${highlight(example.source).replace(/\n/g, `\n<span class="prompt">...</span> `)}`;
-  box.innerHTML = error ? `<p class="note mistake">This file can't be read. ${esc(error)}</p>` : `${md(intro)}
+  box.innerHTML = error ? `<p class="note mistake">This file can't be read. ${esc(error)}</p>` : `${md(intro.startsWith(lab.title + ".\n") ? intro.slice(lab.title.length + 1) : intro)}
     ${parts.map((part, i) => `<section class="part"><h2><code>${esc(part.signature.split("(")[0])}</code><button class="link quiet" data-reveal-name="${esc(part.name)}">Show in the editor</button></h2>
       ${md(part.explain)}<div class="snippet"><pre><code>${highlight(part.code)}</code></pre></div>
       ${part.examples.length ? `<div class="activity"><b class="tag">What will this print?${part.note ? ` (${inline(part.note)})` : ""}</b>
@@ -156,8 +156,8 @@ function quiz(kind) {
     if (event.detail) right++;
     else if (!boss) P.review[card] = { box: 0, due: addDays(today(), 1), seen: (P.review[card]?.seen || 0) + 1, last: today() };     // back tomorrow
     if (--left) return save();
-    const before = cleared(day), record = P[kind][day.id] ??= { best: 0, total: questions.length, attempts: 0 };
-    Object.assign(record, { best: Math.max(record.best, right), attempts: record.attempts + 1, last: right });
+    const before = cleared(day), better = !best || right / questions.length >= best.best / best.total;
+    P[kind][day.id] = { ...(better ? { best: right, total: questions.length } : best), attempts: (best?.attempts || 0) + 1, last: right };
     active();
     tickMissions(day);
     refresh();

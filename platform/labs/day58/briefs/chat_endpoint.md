@@ -16,14 +16,5 @@ for msg in ["How do I reset my router password?", "and for the wifi one?"]:
 
 "and for the wifi one?" alone retrieves nothing useful; joined to the previous question, it finds the right page.
 
-## Your mission
-Turn `/ask` into a conversation the agent can use all day.
-
-## Steps
-1. `route`, `trim_history`, `retrieval_query`.
-2. `/chat`: session, route, answer / clarify / confirm / invalid, history.
-3. `/chat/confirm` through the day57 desk.
-4. Wire the real `answer` (day55 pipeline) and try a 4-message conversation.
-
-## Done when
-**Check** passes and a follow-up like "et avec un chat ?" gets the right answer.
+## On your project
+Plug in the real `answer` from day 55 and hold a conversation of four messages. A follow-up like "et avec un chat ?" should still get the right answer.

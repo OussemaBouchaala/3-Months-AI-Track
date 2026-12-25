@@ -15,14 +15,5 @@ for n, line in enumerate(diff.splitlines(), 1):
 
 Bots scan public GitHub pushes continuously. A key pushed once must be revoked, even if you delete it in the next commit: it stays in the history.
 
-## Your mission
-A script you run before sending the repository link to Anis or a recruiter.
-
-## Steps
-1. `missing_files`, `ignored`.
-2. `find_secrets` with the patterns (placeholders and `${VAR}` references must not trigger).
-3. `scan` (skip `.git` and virtual environments) and `release_ok`.
-4. **Run** `python release_check.py <your project folder>`. Fix everything until it prints READY TO SHARE.
-
-## Done when
-**Check** passes and your project prints READY TO SHARE.
+## On your project
+In a terminal, from `work/day77`: `python release_check.py <your project folder>`. Fix everything until it prints READY TO SHARE.

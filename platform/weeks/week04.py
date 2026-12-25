@@ -1,8 +1,8 @@
-"""Week 4: Evaluation (Oct 26-Nov 1, 2026)."""
+"""Week 4: Evaluation."""
 from course import lab
 
 DAY22 = {
-    "id": "w4d1", "folder": "day22", "notes_task": 3, "date": "2026-10-26", "weekday": "Mon",
+    "id": "w4d1", "folder": "day22", "notes_task": 3,
     "title": "A test set you can trust", "minutes": 75,
     "why": "Every number this week comes from these 50 questions. A sloppy test set makes every number a lie.",
     "lesson": r"""
@@ -84,7 +84,7 @@ How to change a frozen test set? :: Make v2; never edit v1.
 }
 
 DAY23 = {
-    "id": "w4d2", "folder": "day23", "notes_task": 2, "date": "2026-10-27", "weekday": "Tue",
+    "id": "w4d2", "folder": "day23", "notes_task": 2,
     "title": "Retrieval metrics", "minutes": 75,
     "why": "If retrieval misses the chunk, no prompt can save the answer. Measure the first half alone.",
     "lesson": r"""
@@ -163,7 +163,7 @@ High recall@20, low recall@4? :: Add a reranker.
 }
 
 DAY24 = {
-    "id": "w4d3", "folder": "day24", "date": "2026-10-28", "weekday": "Wed",
+    "id": "w4d3", "folder": "day24",
     "title": "LLM-as-judge", "minutes": 75,
     "why": "You can't hand-grade 400 answers per experiment. A judge model can, if you design it carefully.",
     "lesson": r"""
@@ -248,7 +248,7 @@ Self-preference? :: Models grade their own style higher; use another judge model
 }
 
 DAY25 = {
-    "id": "w4d4", "folder": "day25", "notes_task": 2, "date": "2026-10-29", "weekday": "Thu",
+    "id": "w4d4", "folder": "day25", "notes_task": 2,
     "title": "Calibrate the judge", "minutes": 75,
     "why": "An uncalibrated judge is a random number generator with good manners. Check it against your own grades.",
     "lesson": r"""
@@ -311,7 +311,7 @@ Order of grading? :: You first, blind; then the judge.
 :::
 """,
     "files": [
-        lab("day25", "agreement.py", task=[0, 1]),
+        lab("day25", "agreement.py", task=1),
     ],
     "tasks": [
         "Grade 20 answers yourself, blind",
@@ -330,7 +330,7 @@ Order of grading? :: You first, blind; then the judge.
 }
 
 DAY26 = {
-    "id": "w4d5", "folder": "day26", "notes_task": 2, "date": "2026-10-30", "weekday": "Fri",
+    "id": "w4d5", "folder": "day26", "notes_task": 2,
     "title": "Latency and cost per query", "minutes": 75,
     "why": "Accuracy is one column of Anis's table. The other two are seconds and dollars, per stage.",
     "lesson": r"""
@@ -402,7 +402,7 @@ Cheap fix for LLM reranking cost? :: A local cross-encoder.
 :::
 """,
     "files": [
-        lab("day26", "stage_timer.py", task=[0, 1]),
+        lab("day26", "stage_timer.py", task=0),
     ],
     "tasks": [
         "stage_timer.py: StageTimer, cost per query, p50/p95 report",
@@ -420,7 +420,7 @@ Cheap fix for LLM reranking cost? :: A local cross-encoder.
 }
 
 DAY27 = {
-    "id": "w4d6", "folder": "day27", "date": "2026-10-31", "weekday": "Sat",
+    "id": "w4d6", "folder": "day27",
     "title": "The eval harness", "minutes": 180,
     "why": "One command that turns 'I think the reranker helps' into a table. You'll reuse it until Week 10.",
     "lesson": r"""
@@ -477,7 +477,7 @@ Ties in correctness? :: Prefer the cheaper and faster one.
 :::
 """,
     "files": [
-        lab("day27", "run_eval.py", task=[0, 1]),
+        lab("day27", "run_eval.py", task=0),
     ],
     "tasks": [
         "run_eval.py: config grid, one row per config, results table",
@@ -486,7 +486,7 @@ Ties in correctness? :: Prefer the cheaper and faster one.
         "PFE: follow up on your applications",
     ],
     "done_when": "eval_results.md: 8 configs compared on recall, correctness, faithfulness, p95 and cost.",
-    "resources": [{"label": "Anthropic: create strong empirical evaluations", "url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"}],
+    "resources": [{"label": "Anthropic: success criteria and evaluations", "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"}],
     "quiz": [
         {"q": "Config A: 0.88 correct, p95 7 s. Config B: 0.85, p95 2 s. Limit: 3 s. Ship?", "options": ["A", "B", "Neither", "Both"], "answer": 1,
          "explain": "Only B meets the constraint."},
@@ -496,7 +496,7 @@ Ties in correctness? :: Prefer the cheaper and faster one.
 }
 
 DAY28 = {
-    "id": "w4d7", "folder": "day28", "retest_task": 2, "notes_task": 1, "date": "2026-11-01", "weekday": "Sun",
+    "id": "w4d7", "folder": "day28", "retest_task": 2, "notes_task": 1,
     "title": "Error analysis and retro", "minutes": 150,
     "why": "A score tells you how much fails. Error buckets tell you what to fix on Monday.",
     "lesson": r"""
@@ -597,8 +597,7 @@ Why read examples? :: Sometimes the test item is wrong.
 }
 
 WEEK = {
-    "n": 4, "phase": "Phase 1", "title": "Evaluation", "dates": "Oct 26-Nov 1",
+    "n": 4, "phase": "Phase 1", "title": "Evaluation",
     "goal": "An eval script and a results table.",
-    "gate": "Eval table",
     "days": [DAY22, DAY23, DAY24, DAY25, DAY26, DAY27, DAY28],
 }

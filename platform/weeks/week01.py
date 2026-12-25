@@ -1,14 +1,22 @@
-"""Week 1: Fundamentals + GitHub (Oct 5-11, 2026)."""
+"""Week 1: Fundamentals + GitHub."""
 from course import lab
 
 DAY1 = {
-    "id": "w1d1", "folder": "day01", "notes_task": 5, "date": "2026-10-05", "weekday": "Mon",
+    "id": "w1d1", "folder": "day01", "notes_task": 5,
     "title": "Mutable defaults and references", "minutes": 75,
     "why": "You missed Q1. Python passes references to objects, and default arguments are created once.",
     "lesson": """
+:::hook
+A FastAPI service writes its log with `def log_request(message, history=[])`. After one day in production, every user's log also shows everyone else's requests. Nobody touched the code: the list in the signature was created **once**, and every call shares it. After this level you'll spot that bug in five seconds.
+:::
+
 ## Names point to objects
 
 A variable doesn't contain a value. It's a name pointing to an object. Assignment never copies; it points another name at the same object.
+
+:::analogy
+A variable is a sticky note stuck on a box. `b = a` puts a second note on the **same** box. Nobody buys a second box.
+:::
 
 ```python
 a = [1, 2, 3]
@@ -18,24 +26,33 @@ print(a)       # [1, 2, 3, 4]
 print(a is b, id(a) == id(b))
 ```
 
-`==` asks "same value?", `is` asks "same object?", and `id()` shows identity.
+`==` asks "same value?", `is` asks "same object?", and `id()` shows the identity.
 
-## Mutable vs immutable
+## Mutable and immutable
 
 Immutable objects (int, str, tuple) can't change, so any "change" makes a new object and moves the name. Mutable objects (list, dict, set) change in place, and every name pointing at them sees it.
 
 ```python
 x = 10; y = x; y += 1
-print(x)       # 10: int is immutable, y was rebound
+print(x)       # 10: int is immutable, y was moved to a new object
 
 a = [1]; b = a; b += [2]
-print(a)       # [1, 2]: list += mutates in place
+print(a)       # [1, 2]: list += changes the list in place
 ```
+
+:::check
+? `a = (1, 2); b = a; b += (3,)`. What is `a` now?
+* (1, 2)
+- (1, 2, 3)
+- It raises a TypeError
+> A tuple can't change, so `+=` builds a new tuple and moves only the name `b`.
+:::
 
 ## Functions get references too
 
-A parameter is a new name for the caller's object. Mutating it changes the caller's object; reassigning it doesn't.
+A parameter is a new name for the caller's object. Changing the object is visible to the caller; pointing the parameter at something else isn't.
 
+:::predict What do the two `print` lines show?
 ```python
 def mutate(lst): lst.append(99)
 def rebind(lst): lst = [99]
@@ -44,6 +61,9 @@ data = [1]
 mutate(data); print(data)
 rebind(data); print(data)
 ```
+---
+`[1, 99]` twice. `mutate` changes the shared list. `rebind` only moves its own local name to a new list, so `data` doesn't notice.
+:::
 
 ## The mutable default trap
 
@@ -58,11 +78,25 @@ print(add(1), add(2))
 print(add.__defaults__)
 ```
 
-Fix: use `None` as a sentinel and build a fresh object inside. In a long-running FastAPI server, a mutable default leaks data between requests.
+The fix: use `None` to say "nothing was passed", and build a fresh object inside.
 
-## Shallow vs deep copy
+```python
+def add(x, items=None):
+    if items is None:
+        items = []
+    items.append(x)
+    return items
 
-`.copy()`, `list(a)`, `a[:]` copy only the outer container. `copy.deepcopy()` copies everything inside.
+print(add(1), add(2))
+```
+
+:::mistake
+Writing `if not items:` instead of `if items is None:`. An empty list passed by the caller also counts as "not", so your function would quietly replace the caller's list with a new one.
+:::
+
+## Shallow and deep copies
+
+`.copy()`, `list(a)` and `a[:]` copy only the outer container. `copy.deepcopy()` copies everything inside.
 
 ```python
 import copy
@@ -72,6 +106,19 @@ a[0].append(99)
 print(s)
 print(d)
 ```
+
+## Lock it in
+
+:::cards
+What does `b = a` copy? :: Nothing. Both names point to the same object.
+`==` or `is`? :: `==` compares values, `is` asks whether it's the same object.
+When is a default value created? :: Once, when the `def` line runs.
+The fix for a mutable default? :: `items=None`, then create the list inside the function.
+`.copy()` or `deepcopy()`? :: `.copy()` copies the outer container only; `deepcopy()` copies everything inside too.
+:::
+
+:::explain A colleague says "my function remembers the values of the previous call". Explain why, and how to fix it.
+:::
 """,
     "files": [
         lab("day01", "defaults.py", task=1),
@@ -104,19 +151,27 @@ print(d)
 }
 
 DAY2 = {
-    "id": "w1d2", "folder": "day02", "notes_task": 3, "date": "2026-10-06", "weekday": "Tue",
+    "id": "w1d2", "folder": "day02", "notes_task": 3,
     "title": "Async and the event loop in FastAPI", "minutes": 75,
     "why": "You missed Q2, and your services run on FastAPI. Blocking the loop is a real production bug.",
     "lesson": """
+:::hook
+Your model API answers in 50 ms. Then a colleague adds one `requests.get()` that takes 2 seconds inside an `async def` endpoint. Now **everyone** waits 2 seconds, even the users of the health check. The CPU is idle and the server looks dead. That's a blocked event loop.
+:::
+
 ## One thread, many tasks
 
-asyncio runs an event loop on a single thread. A coroutine runs until it hits `await`, then hands control back so other tasks can run. Concurrency comes from waiting cooperatively, not from parallel threads.
+asyncio runs an event loop on a single thread. A coroutine runs until it reaches an `await` that has to wait, then hands control back so other tasks can run. Concurrency comes from waiting cooperatively, not from parallel threads.
+
+:::analogy
+One waiter serves ten tables. They take an order, hand it to the kitchen, and serve another table while it cooks. That's `await`. A waiter who stands in the kitchen staring at the pan is a blocking call: all ten tables wait.
+:::
 
 ```python
 import asyncio, time
 
 async def job(n):
-    await asyncio.sleep(1)   # yields to the loop while waiting
+    await asyncio.sleep(1)   # gives the loop back while waiting
     return n
 
 async def main():
@@ -131,8 +186,9 @@ Three 1-second waits finish in about 1 second total.
 
 ## Blocking calls freeze everything
 
-`time.sleep`, `requests.get`, a synchronous database driver, or heavy CPU work inside a coroutine never yields. The whole loop stops, so every other request waits.
+`time.sleep`, `requests.get`, a synchronous database driver, or heavy CPU work inside a coroutine never gives control back. The whole loop stops, so every other request waits.
 
+:::predict The same three jobs, but with `time.sleep(1)`. How long does it take?
 ```python
 import asyncio, time
 
@@ -147,21 +203,49 @@ async def main():
 
 asyncio.run(main())
 ```
+---
+About **3 seconds**. `gather` starts the three jobs, but each one holds the only thread for a full second, so they run one after another.
+:::
 
 ## How FastAPI treats your endpoints
 
-- `async def` endpoints run directly on the event loop. Only use non-blocking (awaitable) I/O inside them.
+- `async def` endpoints run directly on the event loop. Only use I/O that you can `await` inside them.
 - Plain `def` endpoints run in a thread pool, so blocking code there doesn't freeze the loop.
 - If you must call blocking code from `async def`, use `await run_in_threadpool(fn, *args)`.
 
+:::check
+? Your endpoint calls a database driver that has no async version. What's the simplest correct choice?
+* Declare the endpoint with plain `def`
+- Declare it with `async def` and hope the query is short
+- Put `await` in front of the driver's call
+> FastAPI runs plain `def` endpoints in a thread pool, so the loop stays free. `await` only works on objects made for it.
+:::
+
+:::mistake
+Turning every `def` into `async def` "to make it faster". Without real `await`s inside, you've moved blocking code from the thread pool onto the event loop, and made it slower for everyone.
+:::
+
 ## Today's experiment
 
-You'll run a small FastAPI app **in your terminal** (servers can't run inside Bench, since they never finish), then fire concurrent requests at it from `load_test.py` here.
+You'll run a small FastAPI app **in your terminal**, then send it many requests at once with `load_test.py` from here. From the ml-bench folder:
 
 ```bash
-cd ml-fundamentals-lab/day02
+cd work/day02
 uvicorn app_async:app --port 8001
 ```
+
+## Lock it in
+
+:::cards
+How many threads does an event loop use? :: One. Tasks take turns when they reach an `await` that waits.
+What blocks the loop? :: Anything slow that isn't awaited: `time.sleep`, `requests`, heavy CPU work.
+Where does a plain `def` endpoint run? :: In a thread pool, so blocking code is fine there.
+Blocking code inside `async def`? :: `await run_in_threadpool(fn, *args)`.
+Three awaited 1-second sleeps with `gather`? :: About 1 second: the waits overlap.
+:::
+
+:::explain Explain to a colleague why one slow `requests.get` in an `async def` endpoint slows down users who never call that endpoint.
+:::
 """,
     "files": [
         lab("day02", "app_async.py", task=1),
@@ -189,13 +273,21 @@ uvicorn app_async:app --port 8001
 }
 
 DAY3 = {
-    "id": "w1d3", "folder": "day03", "notes_task": 4, "date": "2026-10-07", "weekday": "Wed",
+    "id": "w1d3", "folder": "day03", "notes_task": 4,
     "title": "Generators, decorators, context managers", "minutes": 75,
     "why": "Standard interview territory, and all three show up in ML and API code.",
     "lesson": """
+:::hook
+Three lines you'll meet in almost every ML service: `for batch in stream_batches(path)`, `@retry(times=3)` and `with torch.no_grad():`. They look like magic until you've written each one yourself. It takes about ten lines each.
+:::
+
 ## Generators: values on demand
 
-A function with `yield` returns a generator. It produces one value at a time and keeps its state between them, so it never builds the whole sequence in memory.
+A function with `yield` returns a generator. It produces one value at a time and keeps its place between them, so it never builds the whole sequence in memory.
+
+:::analogy
+A list is a printed book: all the pages exist before you start. A generator is someone telling you the story: you get the next sentence when you ask, and when it's over, it's over.
+:::
 
 ```python
 def count_up(n):
@@ -204,14 +296,22 @@ def count_up(n):
 
 g = count_up(3)
 print(next(g), next(g), list(g))
-print(list(g))   # exhausted: a generator runs once
+print(list(g))   # nothing left: a generator runs once
 ```
 
-Use them to stream large files, batches, or API pages.
+Use them to stream large files, batches, or the pages of an API.
+
+:::check
+? You compute `mean = sum(g) / 3`, then loop over the same generator `g`. What does the loop see?
+- The same values again
+* Nothing: `sum` already used them up
+- It raises an error
+> A generator runs once. Create a new one, or keep a list if you need the values twice.
+:::
 
 ## Decorators: functions that wrap functions
 
-A decorator takes a function and returns a new one. It works because inner functions remember variables from the enclosing scope (closures). `functools.wraps` keeps the original name and docstring.
+A decorator takes a function and returns a new one. It works because inner functions remember the variables around them (closures). `functools.wraps` keeps the original name and docstring.
 
 ```python
 import functools, time
@@ -233,25 +333,51 @@ work()
 print(work.__name__)
 ```
 
-## Context managers: guaranteed cleanup
+`@timed` above `def work` is short for `work = timed(work)`.
 
-`with` runs setup, your block, then cleanup, even if the block raises. You can write one as a class (`__enter__` / `__exit__`) or with `@contextmanager` and `try/finally`.
+:::mistake
+Forgetting `return result` in the wrapper. The timing prints nicely, but the decorated function now returns `None` everywhere.
+:::
 
+## Context managers: cleanup that always happens
+
+`with` runs a setup, your block, then a cleanup, even if the block raises. You can write one as a class (`__enter__` and `__exit__`) or with `@contextmanager` and `try/finally`.
+
+:::predict What does this print?
 ```python
 from contextlib import contextmanager
-import time
 
 @contextmanager
-def timer(label):
-    start = time.perf_counter()
+def door():
+    print("open")
     try:
         yield
     finally:
-        print(f"{label}: {time.perf_counter() - start:.4f}s")
+        print("close")
 
-with timer("sum"):
-    sum(range(1_000_000))
+try:
+    with door():
+        print("inside")
+        1 / 0
+except ZeroDivisionError:
+    print("handled")
 ```
+---
+`open`, `inside`, `close`, `handled`. The cleanup in `finally` runs before the error continues to your `except`.
+:::
+
+## Lock it in
+
+:::cards
+What does `yield` do? :: Hands out one value and pauses the function until the next one is asked for.
+How many times can you loop over a generator? :: Once.
+`@timed` above `def work` means? :: `work = timed(work)`.
+What does `functools.wraps` keep? :: The original function's name and docstring.
+Where does cleanup go in a `@contextmanager`? :: In `finally`, after the `yield`.
+:::
+
+:::explain You load a 10 GB file, retry a flaky API call, and close a connection. Which of the three tools fits each one, and why?
+:::
 """,
     "files": [
         lab("day03", "decorators.py", task=1),
@@ -284,10 +410,14 @@ with timer("sum"):
 }
 
 DAY4 = {
-    "id": "w1d4", "folder": "day04", "notes_task": 3, "date": "2026-10-08", "weekday": "Thu",
+    "id": "w1d4", "folder": "day04", "notes_task": 3,
     "title": "Overfitting, bias and variance", "minutes": 75,
     "why": "You missed Q3. Read the train/validation gap, not the absolute scores.",
     "lesson": """
+:::hook
+Your classifier scores 99% on the training set, and the team celebrates. On new data it scores 72%. It didn't learn the pattern, it learned the **answers**. One look at two numbers tells you what to do next.
+:::
+
 ## Two ways a model fails
 
 - **High bias (underfitting):** the model is too simple. Train and validation errors are both high and close together.
@@ -295,8 +425,21 @@ DAY4 = {
 
 The gap between train and validation tells you which one you have.
 
+:::analogy
+Two students prepare for an exam. One only read the summary and gets 8/20 on the exercises **and** on the exam: bias. The other learned last year's answers by heart, gets 20/20 on last year's exam and 9/20 on the real one: variance.
+:::
+
+:::check
+? Train accuracy 71%, validation 70%, and you need 85%. What do you have?
+* High bias: the model is too simple for the task
+- High variance: collect more data
+- A perfect model, since there is no gap
+> Both scores are low and close, so the model can't express the pattern. More data won't change that.
+:::
+
 ## Seeing it with polynomials
 
+:::predict 20 noisy points on a sine wave. Which curve is closest to the sine: degree 1, 4 or 15?
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -312,17 +455,36 @@ for deg in (1, 4, 15):
 plt.scatter(x, y, c="k", s=15)
 plt.ylim(-2, 2); plt.legend(); plt.show()
 ```
-
-Degree 1 misses the shape (bias). Degree 15 chases the noise (variance).
+---
+**Degree 4.** Degree 1 misses the shape (bias). Degree 15 goes through the noise and swings wildly between the points (variance).
+:::
 
 ## Remedies, in order
 
 For **variance**: get more data or augment it, add regularization (L2, dropout, max_depth), simplify the model, stop early.
+
 For **bias**: add capacity or better features, reduce regularization, train longer.
+
+:::mistake
+Collecting more data by reflex. It helps with variance only. Check the gap first: labelling 10,000 more examples for a model that underfits is a lost month.
+:::
 
 ## Learning curves
 
-Plot train and validation scores as the training set grows. If validation keeps rising toward train, more data will help (variance). If both plateau low and close together, more data won't help (bias).
+Plot the train and validation scores as the training set grows. If validation keeps rising toward train, more data will help (variance). If both flatten out low and close together, more data won't help (bias).
+
+## Lock it in
+
+:::cards
+Low train error, high validation error? :: High variance (overfitting).
+Both errors high and close? :: High bias (underfitting).
+First remedies for variance? :: More data, then regularization, then a simpler model.
+First remedies for bias? :: More capacity or better features, less regularization.
+What does a learning curve tell you? :: Whether more data would help.
+:::
+
+:::explain Your manager asks: "The model has 99% accuracy, why do you want to change it?" Validation is at 72%. Answer in plain words.
+:::
 """,
     "files": [
         lab("day04", "poly_fit.py", task=1),
@@ -350,21 +512,37 @@ Plot train and validation scores as the training set grows. If validation keeps 
 }
 
 DAY5 = {
-    "id": "w1d5", "folder": "day05", "notes_task": 3, "date": "2026-10-09", "weekday": "Fri",
+    "id": "w1d5", "folder": "day05", "notes_task": 3,
     "title": "Metrics for imbalanced data", "minutes": 75,
     "why": "You missed Q4. The MmCows Drinking class (F1 around 0.05) is the same problem in your own work.",
     "lesson": """
+:::hook
+Say a cow drinks 0.5% of the time. A model that never answers "drinking" is right 99.5% of the time, and useless to the farmer. That's the trap behind the Drinking class of your MmCows work, whose F1 was around 0.05. If the report only shows accuracy, nobody notices.
+:::
+
 ## The accuracy trap
 
-With 0.5% positives, a model that always says "negative" scores 99.5% accuracy and catches nothing.
+With 0.5% positives, a model that always answers "negative" scores 99.5% accuracy and catches nothing. When one class is rare, accuracy mostly measures how rare it is.
+
+:::analogy
+A smoke alarm with a dead battery is "right" 364 days a year. You judge an alarm on the day of the fire: did it ring (recall), and how often does it ring for burnt toast (precision)?
+:::
 
 ## The metrics that matter
 
 - **Precision** = TP / (TP + FP): of what I flagged, how much was right?
 - **Recall** = TP / (TP + FN): of all real positives, how many did I catch?
 - **F1** = 2PR / (P + R): balances both; low if either is low.
-- **PR-AUC** summarizes precision vs recall across thresholds and focuses on the positive class.
-- **ROC-AUC** uses the false positive rate, whose denominator is the huge negative class, so it can look good even when the positives are handled badly.
+- **PR-AUC** sums up precision against recall over all thresholds, and focuses on the positive class.
+- **ROC-AUC** uses the false positive rate, which divides by the huge negative class, so it can look good even when the positives are handled badly.
+
+:::check
+? A model flags 10 transactions as fraud. 8 are fraud. There were 40 frauds in total. Precision and recall?
+* 0.80 and 0.20
+- 0.20 and 0.80
+- 0.80 and 0.80
+> Precision: 8 of the 10 flagged. Recall: 8 of the 40 real ones.
+:::
 
 ```python
 import numpy as np
@@ -377,9 +555,31 @@ print("recall", recall_score(y_true, y_pred))
 print("f1", f1_score(y_true, y_pred, zero_division=0))
 ```
 
-## Thresholds are a choice
+## The threshold is your choice
 
-Classifiers output probabilities; 0.5 is just a default. Raising the threshold usually raises precision and lowers recall. Pick it from the cost of each error: missing fraud costs more than a false alarm.
+Classifiers output probabilities; 0.5 is only a default. Raising the threshold usually raises precision and lowers recall.
+
+:::predict Missing a fraud costs 500 TND. Checking a false alarm costs 5 TND. Should the threshold be above or below 0.5?
+---
+**Below.** One missed fraud costs as much as 100 false alarms, so you accept many false alarms to catch more frauds: high recall, lower precision. Choose the threshold from the cost of each error.
+:::
+
+:::mistake
+Choosing the threshold on the test set. You've then tuned on the data that was meant to judge you. Choose it on validation, and touch the test set once.
+:::
+
+## Lock it in
+
+:::cards
+Precision answers? :: Of what I flagged, how much was right?
+Recall answers? :: Of all the real positives, how many did I catch?
+Why can accuracy lie? :: With 0.5% positives, "always negative" scores 99.5%.
+PR-AUC or ROC-AUC with rare positives? :: PR-AUC: the huge negative class hides mistakes in ROC-AUC.
+How do you choose a threshold? :: From the cost of a miss and of a false alarm, on validation data.
+:::
+
+:::explain Explain to a farmer why your 99.5% accurate cow-drinking detector isn't ready, and which number they should look at.
+:::
 """,
     "files": [
         lab("day05", "imbalance.py", task=1),
@@ -408,20 +608,28 @@ Classifiers output probabilities; 0.5 is just a default. Raising the threshold u
 }
 
 DAY6 = {
-    "id": "w1d6", "folder": "day06", "date": "2026-10-10", "weekday": "Sat",
+    "id": "w1d6", "folder": "day06",
     "title": "Data leakage and Pipelines", "minutes": 180,
     "why": "You missed Q5, and your team's sensor chapter fixed exactly this bug in the MmCows baseline.",
     "lesson": """
+:::hook
+Offline, the model reaches 95%. In production, 60%. The code is the same, the data has the same format, and nobody made a typo. The scaler was fitted on **all** the rows before the split, so during training the model already knew something about the test set.
+:::
+
 ## What leakage is
 
-Leakage is any information from the evaluation data, or from the future, reaching the model during training. Scores look great offline and collapse in production.
+Leakage is any information from the evaluation data, or from the future, that reaches the model during training. Scores look great offline and collapse in production.
+
+:::analogy
+A teacher prepares the class with exercises, and adjusts them after reading the final exam. The grades will be excellent, and they'll tell you nothing about what the students learned.
+:::
 
 ## Preprocessing leakage
 
-Fitting a scaler, imputer, encoder, feature selector, or SMOTE on the full dataset lets test statistics shape training. Fit them on training data only.
+Fitting a scaler, imputer, encoder, feature selector or SMOTE on the full dataset lets the test rows shape the training. Fit them on training data only.
 
+:::predict The data is **pure noise**, so an honest score is about 50%. What will the "leaky" version score?
 ```python
-from sklearn.datasets import make_classification
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
@@ -438,16 +646,42 @@ print("leaky:", cross_val_score(LogisticRegression(max_iter=1000), X_sel, y, cv=
 pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
 print("honest:", cross_val_score(pipe, X, y, cv=5).mean())
 ```
-
-On pure noise, the leaky version looks like it learned something. The pipeline shows the truth: about 50%.
+---
+About **85%**, on data with nothing to learn. Among 5,000 random columns, some match the labels by luck, and choosing them with all the rows carries that luck into the test folds. The pipeline chooses again inside each fold and tells the truth: about 48%.
+:::
 
 ## Target leakage
 
-A feature that is only known after, or because of, the label. Example: predicting loan default with "account sent to collections".
+A feature that's only known after, or because of, the label. Example: predicting loan default with "account sent to collections".
+
+:::check
+? You predict whether a client will cancel their subscription. Which feature leaks the target?
+- Number of logins last month
+- Months since they signed up
+* Date of the exit interview
+> The exit interview only happens after the client has cancelled. Ask of every feature: would I have this value at prediction time?
+:::
 
 ## The fix: Pipelines
 
-Put every fitted step inside a `Pipeline` and pass the pipeline to cross-validation. Each fold then fits preprocessing on its own training part only. For SMOTE, use `imblearn.pipeline.Pipeline`.
+Put every fitted step inside a `Pipeline` and pass the pipeline to cross-validation. Each fold then fits the preprocessing on its own training part only. For SMOTE, use `imblearn.pipeline.Pipeline`.
+
+:::mistake
+Calling `fit_transform` on the test set "because it needs scaling too". The test set only gets `transform`, with the mean and standard deviation learned from the training set.
+:::
+
+## Lock it in
+
+:::cards
+What is data leakage? :: Information from the test data, or from the future, that reaches the training.
+Where should the scaler be fitted? :: On the training part only.
+What does a Pipeline guarantee in cross-validation? :: Each fold refits the preprocessing on its own training part.
+How do you spot target leakage? :: Ask whether you'd have this value at prediction time.
+The score is too good to be true? :: Look for leakage before you celebrate.
+:::
+
+:::explain A friend scales the whole dataset, splits it, and reports 95%. Explain the problem without using the word "leakage".
+:::
 """,
     "files": [
         lab("day06", "leakage_scaler.py", task=1),
@@ -477,18 +711,27 @@ Put every fitted step inside a `Pipeline` and pass the pipeline to cross-validat
 }
 
 DAY7 = {
-    "id": "w1d7", "folder": "day07", "retest_task": 3, "date": "2026-10-11", "weekday": "Sun",
+    "id": "w1d7", "folder": "day07", "retest_task": 3,
     "title": "Temporal cross-validation and re-test", "minutes": 180,
     "why": "You missed Q6, and your headline CV result (the 51% overestimate) is a temporal-CV result.",
     "lesson": """
+:::hook
+"Your model dropped from 0.987 to 0.481 when you changed the test split. What happened?" You'll be asked this in every interview about MmCows, and it's a great question to get, because the answer shows that you understand evaluation. By the end of this level you'll answer it in two minutes.
+:::
+
 ## Why random splits lie on time series
 
-Neighboring time steps are nearly identical. A random split puts near-duplicates in both train and test, so the model scores well by memorizing, not generalizing. In production it must predict the future from the past.
+Neighboring time steps are nearly identical. A random split puts near-duplicates in both train and test, so the model scores well by memorizing, not by generalizing. In production it must predict the future from the past.
+
+:::analogy
+You learn tomorrow's exam from the corrected copy, with two words changed. Your 20/20 measures your memory, not your maths.
+:::
 
 ## Forward-chaining splits
 
 `TimeSeriesSplit` trains on earlier data and validates on later data, fold after fold.
 
+:::predict 12 time steps and `n_splits=3`. Which indexes are in the first train and test sets?
 ```python
 import numpy as np
 from sklearn.model_selection import TimeSeriesSplit
@@ -497,14 +740,42 @@ X = np.arange(12).reshape(-1, 1)
 for train, test in TimeSeriesSplit(n_splits=3).split(X):
     print("train", train, "test", test)
 ```
+---
+Train `[0 1 2]`, test `[3 4 5]`. Then the training part grows: 0 to 5, then 0 to 8. The test part always comes **after** it.
+:::
 
 ## Group splits
 
-When the question is "does it work on a new cow, patient, or user?", keep every sample of a group on one side with `GroupKFold`.
+When the question is "does it work on a new cow, patient or user?", keep every sample of a group on one side with `GroupKFold`.
+
+:::check
+? You have 30 recordings from each of 20 patients, and the model will be used on new patients. Which split?
+- A shuffled KFold on the 600 recordings
+* GroupKFold by patient
+- TimeSeriesSplit
+> With a shuffled split, every patient is in both train and test, so the model can recognize the person instead of the disease.
+:::
 
 ## Your MmCows result, explained
 
-The naive 70/15/15 split put frames seconds apart into train and test. Those frames show the same cow in nearly the same place and posture, so the 17-class YOLO "recognized" cows by memorizing positions. Testing on a separate 2-hour period with different lighting removed that shortcut: mAP@0.5 fell from 0.987 to 0.481. That's the answer you need to give fluently in interviews.
+The naive 70/15/15 split put frames taken seconds apart into train and test. Those frames show the same cow in nearly the same place and posture, so the 17-class YOLO "recognized" cows by memorizing positions. Testing on a separate 2-hour period with different lighting removed that shortcut: mAP@0.5 fell from 0.987 to 0.481. That's the answer to give fluently in interviews.
+
+:::mistake
+Presenting 0.481 as a failure. The model didn't get worse: 0.987 was never true. Finding that out **before** production is the result.
+:::
+
+## Lock it in
+
+:::cards
+Why does a random split fail on a time series? :: Near-identical neighbours land in both train and test.
+What does TimeSeriesSplit do? :: Trains on the past, tests on the future, fold after fold.
+When do you use GroupKFold? :: When the model must work on new people, animals or users.
+How do you choose a split? :: Copy how the model will be used: new period, new user, or both.
+MmCows, in one sentence? :: Neighbouring frames in train and test inflated mAP@0.5 from 0.481 to 0.987.
+:::
+
+:::explain Answer the interviewer: "Your model dropped from 0.987 to 0.481. What happened, and what did you do about it?"
+:::
 """,
     "files": [
         lab("day07", "temporal_cv.py", task=1),
@@ -514,7 +785,7 @@ The naive 70/15/15 split put frames seconds apart into train and test. Those fra
         "temporal_cv.py: shuffled KFold vs TimeSeriesSplit on an autocorrelated series",
         "Write and record a 2-minute explanation of the 51% MmCows overestimate",
         "Beat the Week 1 boss: the re-test after the quiz (target 8/10)",
-        "Weekly retro: tick the tracker; [send Claude](https://claude.ai) your progress for Week 3's plan",
+        "Weekly retro: open the map and replay one level that is missing stars",
     ],
     "done_when": "8/10 on the re-test. Below 8: redo the missed topics on Mon-Tue of Week 2.",
     "resources": [
@@ -554,8 +825,7 @@ The naive 70/15/15 split put frames seconds apart into train and test. Those fra
 }
 
 WEEK = {
-    "n": 1, "phase": "Phase 0", "title": "Fundamentals + GitHub", "dates": "Oct 5-11",
+    "n": 1, "phase": "Phase 0", "title": "Fundamentals + GitHub",
     "goal": "Close the gaps from the 4/10 test and publish the new READMEs.",
-    "gate": "8/10 on the re-test",
     "days": [DAY1, DAY2, DAY3, DAY4, DAY5, DAY6, DAY7],
 }

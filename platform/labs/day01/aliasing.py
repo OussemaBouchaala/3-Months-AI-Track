@@ -1,5 +1,5 @@
 # Part B: aliasing and id()
-# Replace each `...`, write your prediction in the yellow box, Run, then Check.
+# Replace each `...`, write your prediction in "What will it print?", Run, then Check.
 
 # 1. Alias: point b at the SAME list as a (no copy), then mutate through b.
 a = [1, 2, 3]

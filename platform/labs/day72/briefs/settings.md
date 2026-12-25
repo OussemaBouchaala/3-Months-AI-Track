@@ -21,14 +21,5 @@ print("; ".join(problems))
 
 One run shows all three problems. Deploying on the agency's PC, that's one fix-and-retry instead of three.
 
-## Your mission
-Replace every hard-coded URL, key and number in your project with settings.
-
-## Steps
-1. `parse_env_file` and `coerce`.
-2. `load_settings` with precedence and collected errors.
-3. `redacted` for logging.
-4. Create `.env` next to this file, add `.env` to `.gitignore`, and commit a `.env.example` with fake values instead.
-
-## Done when
-**Check** passes and `git grep -n "sk-\|localhost:5432"` finds nothing in your project code.
+## On your project
+Create a `.env` for your project, add it to `.gitignore`, and commit a `.env.example` with fake values. Then search your code for `sk-` and `localhost:5432`: nothing should be left.

@@ -16,15 +16,5 @@ for c in claims:
 
 Word overlap is crude (it misses paraphrases and can't see negation), but it's free, instant, and catches the worst case: a citation that points to a chunk about something else.
 
-## Your mission
-Write the citation layer your API will run on every answer.
-
-## Steps
-1. `normalize_markers` and `clean_citations`.
-2. `sentence_citations` (watch the "... TND. [2]" case) and `citation_coverage`.
-3. `unsupported_claims` with word overlap.
-4. `render_sources` for the UI.
-5. **Run**: the example answer has one invalid marker and one invented sentence. Both are caught.
-
-## Done when
-**Check** passes. You'll log coverage and unsupported claims for every answer from Saturday on.
+## On your project
+Log the coverage and the unsupported claims of every answer from now on: they tell you which answers to read first.

@@ -1,5 +1,5 @@
 # Grow the test set from 20 to 50 questions: validate it, let a model draft candidates, YOU review them.
-# Check needs no model. Run drafts candidates with your ⚙ AI model into candidates.json.
+# Check needs no model. Run drafts candidates with your AI model (⚙) into candidates.json.
 import json
 import re
 from typing import Literal
@@ -51,7 +51,7 @@ def parse_generated(reply, chunk_id, lang):
 
 
 def dedupe(items):
-    """Keep the first item for each question, comparing lowercase questions with punctuation removed
+    r"""Keep the first item for each question, comparing lowercase questions with punctuation removed
     (re.sub(r"[^\w\s]", "", q.lower()).strip())."""
     # TODO
     ...

@@ -1,8 +1,8 @@
-"""Week 7: Scope the project (Nov 16-22, 2026)."""
+"""Week 7: Scope the project."""
 from course import lab
 
 DAY43 = {
-    "id": "w7d1", "folder": "day43", "date": "2026-11-16", "weekday": "Mon",
+    "id": "w7d1", "folder": "day43",
     "title": "Choosing the project", "minutes": 75,
     "why": "Phase 2 is six weeks on one project. Picking it with criteria, not excitement, is the first engineering decision.",
     "lesson": r"""
@@ -83,7 +83,7 @@ Strongest criterion for a portfolio project? :: A real user with real data.
 }
 
 DAY44 = {
-    "id": "w7d2", "folder": "day44", "date": "2026-11-17", "weekday": "Tue",
+    "id": "w7d2", "folder": "day44",
     "title": "Interviewing the user", "minutes": 75,
     "why": "Your test set, your targets and your scope all come from one conversation with the person who'll use the system.",
     "lesson": r"""
@@ -144,7 +144,7 @@ When to pitch your idea? :: After the notes are written, if at all.
 :::
 """,
     "files": [
-        lab("day44", "interview.md", task=[0, 1]),
+        lab("day44", "interview.md", task=1),
     ],
     "tasks": [
         "Book and run a 30-minute interview with a real user",
@@ -162,7 +162,7 @@ When to pitch your idea? :: After the notes are written, if at all.
 }
 
 DAY45 = {
-    "id": "w7d3", "folder": "day45", "notes_task": 2, "date": "2026-11-18", "weekday": "Wed",
+    "id": "w7d3", "folder": "day45", "notes_task": 2,
     "title": "Personal data first", "minutes": 75,
     "why": "Real documents contain phone numbers, ID numbers and bank details. Masking them before anything else is both law and trust.",
     "lesson": r"""
@@ -251,7 +251,7 @@ Who sees real values? :: Only the agent, through local restore.
 }
 
 DAY46 = {
-    "id": "w7d4", "folder": "day46", "date": "2026-11-19", "weekday": "Thu",
+    "id": "w7d4", "folder": "day46",
     "title": "Success targets", "minutes": 75,
     "why": "Without numbers agreed in advance, every result looks fine. Targets make 'done' measurable.",
     "lesson": r"""
@@ -334,7 +334,7 @@ Unmeasurable target? :: A wish; rewrite it as a number.
 }
 
 DAY47 = {
-    "id": "w7d5", "folder": "day47", "notes_task": 2, "date": "2026-11-20", "weekday": "Fri",
+    "id": "w7d5", "folder": "day47", "notes_task": 2,
     "title": "Architecture on one page", "minutes": 75,
     "why": "A diagram and a few written decisions save days of rework, and they're what interviewers ask you to draw.",
     "lesson": r"""
@@ -360,7 +360,7 @@ A metro map: not to scale, no street names, but every station and every connecti
 
 ## Mermaid: diagrams as text
 
-GitHub, Bench and many docs tools render ` ```mermaid ` blocks. Text means it lives in the repo, gets reviewed in PRs, and stays up to date.
+GitHub and many docs tools draw any code block marked `mermaid`. (Bench doesn't: paste yours into [mermaid.live](https://mermaid.live) to see it.) Because it's text, it lives in the repo, gets reviewed in PRs, and stays up to date.
 
 ## Decisions: "X instead of Y, because Z"
 
@@ -418,7 +418,7 @@ Risks section? :: What can fail, and what you'll do about it.
 }
 
 DAY48 = {
-    "id": "w7d6", "folder": "day48", "date": "2026-11-21", "weekday": "Sat",
+    "id": "w7d6", "folder": "day48",
     "title": "The golden set", "minutes": 180,
     "why": "Every number you report in Weeks 8-10 is computed on this set. If it's thin or biased, every number lies.",
     "lesson": r"""
@@ -496,7 +496,7 @@ Minimum per category? :: About 3, or the category score is noise.
 }
 
 DAY49 = {
-    "id": "w7d7", "folder": "day49", "retest_task": 1, "date": "2026-11-22", "weekday": "Sun",
+    "id": "w7d7", "folder": "day49", "retest_task": 1,
     "title": "The scope document", "minutes": 150,
     "why": "One signed page turns six weeks of 'maybe also...' into a plan you can finish.",
     "lesson": r"""
@@ -572,6 +572,8 @@ Order of Week 7? :: Choose, interview, PII, targets, architecture, golden set, s
     "quiz": [
         {"q": "Why write an out-of-scope list?", "options": ["Bureaucracy", "To protect the timeline from new requests", "To lower expectations", "The law"], "answer": 1,
          "explain": "Every 'also' has a cost."},
+        {"q": "In Week 9 the manager asks for WhatsApp replies. It's on your out-of-scope list. What do you do?", "options": ["Build it quickly", "Ignore the message", "Note it for the next version and keep the plan", "Restart the scope document"], "answer": 2,
+         "explain": "The list lets you say 'not in this version' without an argument."},
     ],
     "retest": [
         {"q": "Decision matrix weights should be set...", "options": ["After scoring", "Before scoring", "By the model", "At random"], "answer": 1,
@@ -598,8 +600,7 @@ Order of Week 7? :: Choose, interview, PII, targets, architecture, golden set, s
 }
 
 WEEK = {
-    "n": 7, "phase": "Phase 2", "title": "Scope the project", "dates": "Nov 16-22",
+    "n": 7, "phase": "Phase 2", "title": "Scope the project",
     "goal": "One-page problem statement with a real user and data.",
-    "gate": "Signed-off scope",
     "days": [DAY43, DAY44, DAY45, DAY46, DAY47, DAY48, DAY49],
 }

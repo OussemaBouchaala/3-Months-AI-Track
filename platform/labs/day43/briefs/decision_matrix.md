@@ -16,14 +16,5 @@ for name, s in cars.items():
 
 Polo and Clio are within 0.17 of each other: change the "price" weight by one and the winner may flip. That's what `sensitivity` tells you.
 
-## Your mission
-Score your real Phase 2 options and pick one you can defend.
-
-## Steps
-1. Edit `CRITERIA` and `OPTIONS` with your real candidates (keep scores 1-5).
-2. `normalize_weights`, `weighted_score`, `rank`.
-3. `sensitivity`: nudge each weight up and down by 1 and see whether the winner changes.
-4. **Run**. If the winner is fragile, talk to one real user before deciding.
-
-## Done when
-**Check** passes and you can name your project in one sentence.
+## On your project
+Replace `CRITERIA` and `OPTIONS` with your real candidates. If the winner changes when you move one weight, talk to one real user before you decide.

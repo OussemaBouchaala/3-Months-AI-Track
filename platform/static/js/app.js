@@ -20,7 +20,7 @@ export function refresh() {
   $("#levels").innerHTML = pathHTML(arena, day);
   $("#review").innerHTML = `Review${waiting ? ` <b class="count">${waiting}</b>` : ""}`;
   $("#rank").innerHTML = `<b>${esc(title)}</b><progress max="1" value="${part}"></progress><small>${points.toLocaleString("en")} XP${streak ? ` · 🔥 ${streak}` : ""}</small>`;
-  $("#title").innerHTML = `<small>Level ${S.days.indexOf(day) + 1} of ${S.days.length}</small><h1>${inline(day.title)}</h1>`;
+  $("#title").innerHTML = `<small>Level ${S.days.indexOf(day) + 1} of ${S.days.length} · about ${day.minutes} min</small><h1>${inline(day.title)}</h1>`;
   $("#steps").innerHTML = steps(day).map(({ key, label, done, note }) =>
     `<a href="#${day.id}/${key}" class="${key === S.step ? "current" : ""} ${done ? "done" : ""}" ${key === S.step ? `aria-current="step"` : ""}>${done ? "✓ " : ""}${label}${note && !perfect(note) ? ` <small>${note}</small>` : ""}</a>`).join("");
   $("#steps .current").scrollIntoView({ block: "nearest", inline: "center" });

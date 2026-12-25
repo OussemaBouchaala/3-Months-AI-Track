@@ -342,7 +342,7 @@ dd { margin: 0; font-size: 13px; color: var(--soft); }
 }
 @media (max-width: 860px) {
   #top, #bar { padding: 7px 14px; gap: 6px 10px; }
-  .brand, #rank > * { display: none; }
+  .brand, #rank :is(b, progress, small) { display: none; }
   #rank::before { content: "🏆"; font-size: 18px; }
   #arena { padding: 2px 0; min-width: 0; }
   #arena b { overflow: hidden; text-overflow: ellipsis; }

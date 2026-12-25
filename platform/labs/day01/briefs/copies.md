@@ -1,6 +1,24 @@
 # Shallow vs deep copy
 **Topic:** `.copy()` copies the outer container only; `copy.deepcopy()` copies everything inside.
 
+## Real example
+A teacher copies last year's class plan and changes one group:
+
+```python
+import copy
+
+plan = {"room": "B12", "groups": [["Amira", "Sami"], ["Nour"]]}
+quick = plan.copy()
+full = copy.deepcopy(plan)
+
+plan["room"] = "C3"
+plan["groups"][1].append("Ines")
+print("quick:", quick)
+print("full: ", full)
+```
+
+Notice: `quick` kept its own room, but its groups are the **same** inner lists, so Ines appears there too.
+
 ## Your mission
 Copy a model config two ways, change the original, and see which copy follows.
 

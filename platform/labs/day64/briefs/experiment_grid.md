@@ -16,14 +16,5 @@ print(len(runs), "bakes")
 
 If the oven breaks after bake 4, the keys tell you exactly which bakes are left.
 
-## Your mission
-Prepare Week 10's runs so they can be interrupted and resumed safely.
-
-## Steps
-1. `expand_grid`, `filter_valid` (add your own rules).
-2. `config_name`, `run_key` (includes the data version).
-3. `append_result`, `load_done` (tolerate a broken last line), `pending`.
-4. Edit `SPACE` for your project; **Run** to see how many configs you'll evaluate. Cut it if it's more than you can run.
-
-## Done when
-**Check** passes and a second run after a stop only does the remaining configs.
+## On your project
+Edit `SPACE` for your project and look at the number of configurations. If it's more than you can run in one night, cut it.
