@@ -14,8 +14,8 @@ export const S = { weeks: [], days: [], day: null, step: "learn", file: 0 };
 
 export async function api(path, body) {
   let response;
-  try {
-    response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
+  try {                                    // keepalive: a save must arrive even if the page is being closed
+    response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: document.hidden });
   } catch {
     throw new Error("Bench's server isn't answering. Is it still running in your terminal?");
   }

@@ -98,7 +98,10 @@ function setBench(open, remember = true) {
 }
 export const benchOpen = () => $("main").classList.contains("with-bench");
 /** Open the panel or not, as the learner last left it for this kind of step. On a phone, the lesson comes first. */
-export const placeBench = () => setBench(practising() ? !P.settings.benchCollapsed && innerWidth > 860 : !!P.settings.scratchOpen && innerWidth > 860, false);
+export function placeBench() {
+  $("main").dataset.step = S.step;
+  setBench(innerWidth > 860 && (practising() ? !P.settings.benchCollapsed : S.step === "learn" && !!P.settings.scratchOpen), false);
+}
 
 /** Put a lesson example in the scratchpad and open it. */
 export async function scratch(code) {
@@ -185,7 +188,7 @@ export function startBench() {
     <div class="bench-bar"><button class="btn main" id="run" title="Ctrl+Enter">Run</button><button class="btn" id="check" title="Ctrl+Shift+Enter">Check</button>
       <button class="btn quiet" id="reset" title="Put the original file back; yours is kept as a backup">Reset</button></div>
     <div class="output" id="output"></div>`;
-  editor = CodeMirror($("#editor"), { lineNumbers: true, lineWrapping: true, indentUnit: 4, matchBrackets: true, extraKeys: {
+  editor = CodeMirror($("#editor"), { theme: "bench", lineNumbers: true, lineWrapping: true, indentUnit: 4, matchBrackets: true, extraKeys: {
     Tab: cm => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection("    "),
     "Ctrl-Enter": runFile, "Cmd-Enter": runFile, "Shift-Ctrl-Enter": checkFile, "Shift-Cmd-Enter": checkFile,
     "Ctrl-S": () => write(current), "Cmd-S": () => write(current) } });

@@ -3,25 +3,27 @@ import { benchOpen, checkFile, placeBench, runFile, showFile, startBench } from 
 import { $, P, S, closeWindows, esc, json, loadProgress, place, save, toast } from "./core.js";
 import { openTrophies, rank, startGame } from "./game.js";
 import { showGuide } from "./guide.js";
-import { cleared, find, firstOpenStep, locked, starsHTML, steps, streaks, tickMissions, week } from "./levels.js";
+import { cleared, find, firstOpenStep, locked, pathHTML, steps, streaks, tickMissions, week } from "./levels.js";
 import { openMap, openSearch } from "./map.js";
 import { inline } from "./markdown.js";
 import { openNotes } from "./notes.js";
 import { due, openReview } from "./review.js";
 import { openSettings } from "./settings.js";
 
+const perfect = note => note.split("/")[0] === note.split("/")[1];       // "2/2": the ✓ says it already
+
 /** Redraw the header and the step bar. */
 export function refresh() {
   const day = S.day, arena = week(day), { title, part, points } = rank(), streak = streaks().now, waiting = due().length;
   document.title = `${day.title} · Bench`;
   $("#arena").innerHTML = `<small>Arena ${arena.n}</small><b>${esc(arena.title)}</b>`;
-  $("#levels").innerHTML = arena.days.map((one, i) => `<button data-day="${one.id}" class="${one === day ? "current" : ""} ${cleared(one) ? "cleared" : locked(one) ? "locked" : ""}"
-    title="${esc(one.title)}" ${one === day ? `aria-current="true"` : ""}><i class="dot">${cleared(one) ? "✓" : i + 1}</i>${starsHTML(one)}</button>`).join("");
+  $("#levels").innerHTML = pathHTML(arena, day);
   $("#review").innerHTML = `Review${waiting ? ` <b class="count">${waiting}</b>` : ""}`;
   $("#rank").innerHTML = `<b>${esc(title)}</b><progress max="1" value="${part}"></progress><small>${points.toLocaleString("en")} XP${streak ? ` · 🔥 ${streak}` : ""}</small>`;
   $("#title").innerHTML = `<small>Level ${S.days.indexOf(day) + 1} of ${S.days.length}</small><h1>${inline(day.title)}</h1>`;
   $("#steps").innerHTML = steps(day).map(({ key, label, done, note }) =>
-    `<a href="#${day.id}/${key}" class="${key === S.step ? "current" : ""} ${done ? "done" : ""}" ${key === S.step ? `aria-current="step"` : ""}>${done ? "✓ " : ""}${label}${note ? ` <small>${note}</small>` : ""}</a>`).join("");
+    `<a href="#${day.id}/${key}" class="${key === S.step ? "current" : ""} ${done ? "done" : ""}" ${key === S.step ? `aria-current="step"` : ""}>${done ? "✓ " : ""}${label}${note && !perfect(note) ? ` <small>${note}</small>` : ""}</a>`).join("");
+  $("#steps .current").scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 /** Open a level, at a step or where it was left. `part` scrolls to a part of the lesson. */

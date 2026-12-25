@@ -1,5 +1,5 @@
 // The rules of the course: what a level is made of, when it is done or open, stars and XP.
-import { P, S, addDays, save, today } from "./core.js";
+import { P, S, addDays, esc, save, today } from "./core.js";
 
 export const week = day => S.weeks.find(w => w.days.includes(day));
 export const find = id => S.days.find(day => day.id === id);
@@ -7,7 +7,7 @@ export const next = day => S.days[S.days.indexOf(day) + 1];
 const count = object => Object.values(object).filter(Boolean).length;
 
 /* ---------- Steps ---------- */
-export const checkedFiles = day => day.files.filter(file => file.has_check);
+const checkedFiles = day => day.files.filter(file => file.has_check);
 export function passes(day, file) {
   const check = P.checks[`${day.folder}/${file.name}`];
   return !!check && check.passed === check.total;
@@ -44,6 +44,11 @@ export function locked(day) {
   const before = S.days[S.days.indexOf(day) - 1];
   return !!before && !played(before) && !started(day);
 }
+
+/** The levels of a week as a path of round buttons. */
+export const pathHTML = ({ days }, current, opening) => days.map((day, i) => `<button data-day="${day.id}" title="${esc(day.title)}"
+  class="${cleared(day) ? "cleared" : locked(day) ? "locked" : ""} ${day === current ? "current" : ""} ${day === opening ? "opening" : ""}">
+  <i class="dot">${cleared(day) ? "✓" : i + 1}</i>${starsHTML(day)}</button>`).join("");
 
 /* ---------- Missions that tick themselves ---------- */
 /** Why a mission is ticked by Bench, or "" when the learner ticks it. */

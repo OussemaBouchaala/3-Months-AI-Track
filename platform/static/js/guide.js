@@ -36,8 +36,8 @@ guide.addEventListener("click", event => {
 /* ---------- Learn: the lesson, one part at a time ---------- */
 function learn() {
   const day = S.day, parts = sections(day.lesson), at = place(day);
-  const part = i => `<section>${parts[i].title ? `<h2>${inline(parts[i].title)}</h2>` : ""}${md(parts[i].body)}
-    <button class="link quiet" data-tutor="${esc(`I don't fully understand "${parts[i].title || day.title}". Explain it more simply, with another real-life example.`)}">Ask the tutor about this part</button></section>`;
+  const part = i => `<section>${parts[i].title ? `<h2>${inline(parts[i].title)}<button class="link quiet" title="Ask the AI tutor"
+    data-tutor="${esc(`I don't fully understand "${parts[i].title}". Explain it more simply, with another real-life example.`)}">Not clear?</button></h2>` : ""}${md(parts[i].body)}</section>`;
   let shown = P.lessons[day.id] || at.learnAll ? parts.length : Math.min(at.learnUpto || 1, parts.length);
 
   show(`<p class="lead">${inline(day.why)}</p><p class="goal"><b>Goal</b> ${inline(day.done_when)}</p>
